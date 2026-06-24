@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;1,400&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -61,94 +61,83 @@
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
 
-  --text-xs: 0.75rem;
-  --text-xs--line-height: calc(1 / 0.75);
-  --text-sm: 0.875rem;
-  --text-sm--line-height: calc(1.25 / 0.875);
-  --text-base: 1rem;
-  --text-base--line-height: calc(1.5 / 1);
-  --text-lg: 1.125rem;
-  --text-lg--line-height: calc(1.75 / 1.125);
-  --text-xl: 1.25rem;
-  --text-xl--line-height: calc(1.75 / 1.25);
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: calc(2 / 1.5);
-  --text-3xl: 1.875rem;
-  --text-3xl--line-height: calc(2.25 / 1.875);
-  --text-4xl: 2.25rem;
-  --text-4xl--line-height: calc(2.5 / 2.25);
-  --text-5xl: 3rem;
-  --text-5xl--line-height: 1;
-  --text-6xl: 3.75rem;
-  --text-6xl--line-height: 1;
-  --text-7xl: 4.5rem;
-  --text-7xl--line-height: 1;
-  --text-8xl: 6rem;
-  --text-8xl--line-height: 1;
-  --text-9xl: 8rem;
-  --text-9xl--line-height: 1;
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
 
 :root, .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(255,255,255, .08);
+  --badge-outline: rgba(255,255,255, .04);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255,255,255, .04);
-  --elevate-2: rgba(255,255,255, .09);
+  --elevate-1: rgba(255,255,255, .02);
+  --elevate-2: rgba(255,255,255, .04);
 
-  --background: 240 20% 8%;
-  --foreground: 210 40% 96%;
-  --card: 240 27% 14%;
-  --card-foreground: 210 40% 96%;
-  --card-border: 240 25% 23%;
-  --border: 240 25% 23%;
-  --input: 240 25% 23%;
-  --primary: 239 84% 67%;
+  /* Base palette */
+  --bg-base: #09090B;
+  --bg-surface: #111113;
+  --bg-elevated: #1C1C1F;
+  --border-default: #27272A;
+  --border-subtle: #1C1C1F;
+  --text-primary: #FAFAFA;
+  --text-secondary: #71717A;
+  --text-tertiary: #3F3F46;
+  --cs-accent: #6366F1;
+  --cs-red: #EF4444;
+  --cs-amber: #F59E0B;
+  --cs-green: #22C55E;
+
+  /* Mapped to shadcn vars - HSL equivalents */
+  --background: 240 6% 4%;       /* #09090B */
+  --foreground: 0 0% 98%;         /* #FAFAFA */
+  --card: 240 4% 6%;              /* #111113 */
+  --card-foreground: 0 0% 98%;
+  --card-border: 240 4% 15%;      /* #27272A */
+  --border: 240 4% 15%;           /* #27272A */
+  --input: 240 4% 15%;
+  --primary: 239 84% 67%;         /* #6366F1 */
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 27% 18%;
-  --secondary-foreground: 210 40% 96%;
-  --muted: 240 27% 14%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 240 27% 20%;
-  --accent-foreground: 210 40% 96%;
-  --destructive: 0 84% 60%;
+  --secondary: 240 4% 11%;        /* #1C1C1F */
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 4% 6%;
+  --muted-foreground: 240 4% 46%; /* #71717A */
+  --accent: 240 4% 11%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 84% 60%;       /* #EF4444 */
   --destructive-foreground: 0 0% 100%;
   --ring: 239 84% 67%;
-  --popover: 240 27% 14%;
-  --popover-foreground: 210 40% 96%;
-  --popover-border: 240 25% 23%;
-  --sidebar: 240 20% 8%;
-  --sidebar-foreground: 210 40% 96%;
-  --sidebar-border: 240 25% 23%;
+  --popover: 240 4% 6%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 240 4% 15%;
+  --sidebar: 240 6% 4%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 240 4% 11%;   /* #1C1C1F */
   --sidebar-primary: 239 84% 67%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 27% 18%;
-  --sidebar-accent-foreground: 210 40% 96%;
+  --sidebar-accent: 240 4% 11%;
+  --sidebar-accent-foreground: 0 0% 98%;
   --sidebar-ring: 239 84% 67%;
   --chart-1: 239 84% 67%;
   --chart-2: 0 84% 60%;
   --chart-3: 38 92% 50%;
-  --chart-4: 160 84% 39%;
-  --chart-5: 215 20% 65%;
+  --chart-4: 142 71% 45%;
+  --chart-5: 240 4% 46%;
 
-  --app-font-sans: 'Inter', sans-serif;
+  --app-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --app-font-serif: Georgia, serif;
-  --app-font-mono: Menlo, monospace;
-  --radius: .5rem;
-  
-  --shadow-2xs: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow-xs: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow-sm: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow-md: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow-lg: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow-xl: 0px 0px 0px 0px rgba(0,0,0,0);
-  --shadow-2xl: 0px 0px 0px 0px rgba(0,0,0,0);
+  --app-font-mono: 'Menlo', monospace;
+  --radius: 0.5rem;
+
+  /* No shadows */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
 
   --tracking-normal: 0em;
   --spacing: 0.25rem;
@@ -165,80 +154,30 @@
 @layer base {
   * {
     @apply border-border;
+    box-shadow: none !important;
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #09090B;
+    color: #FAFAFA;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 400;
   }
 }
 
 @layer utilities {
-  input[type="search"]::-webkit-search-cancel-button {
-    @apply hidden;
+  @keyframes cs-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
   }
 
-  [contenteditable][data-placeholder]:empty::before {
-    content: attr(data-placeholder);
-    color: hsl(var(--muted-foreground));
-    pointer-events: none;
-  }
-
-  .no-default-hover-elevate {}
-  .no-default-active-elevate {}
-
-  .toggle-elevate::before,
-  .toggle-elevate-2::before {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0px;
-    border-radius: inherit;
-    z-index: -1;
-  }
-
-  .toggle-elevate.toggle-elevated::before {
-    background-color: var(--elevate-2);
-  }
-
-  .border.toggle-elevate::before {
-    inset: -1px;
-  }
-
-  .hover-elevate:not(.no-default-hover-elevate),
-  .active-elevate:not(.no-default-active-elevate),
-  .hover-elevate-2:not(.no-default-hover-elevate),
-  .active-elevate-2:not(.no-default-active-elevate) {
-    position: relative;
-    z-index: 0;
-  }
-
-  .hover-elevate:not(.no-default-hover-elevate)::after,
-  .active-elevate:not(.no-default-active-elevate)::after,
-  .hover-elevate-2:not(.no-default-hover-elevate)::after,
-  .active-elevate-2:not(.no-default-active-elevate)::after {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 0px;
-    border-radius: inherit;
-    z-index: 999;
-  }
-
-  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
-  .active-elevate:active:not(.no-default-active-elevate)::after {
-    background-color: var(--elevate-1);
-  }
-
-  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
-  .active-elevate-2:active:not(.no-default-active-elevate)::after {
-    background-color: var(--elevate-2);
-  }
-
-  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
-  .border.active-elevate:not(.no-active-interaction-elevate)::after,
-  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
-  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
-  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
-    inset: -1px;
+  .cs-pulse {
+    animation: cs-pulse 2s ease-in-out infinite;
   }
 }

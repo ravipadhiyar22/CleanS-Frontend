@@ -1,278 +1,477 @@
-import { motion } from "framer-motion";
-import { Shield, Target, Zap, ArrowRight, Star, Users, BarChart3, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
-const floatingPosts = [
-  { score: 91, risk: "red", sub: "r/politics", text: "These politicians are all corrupt..." },
-  { score: 84, risk: "red", sub: "r/tifu", text: "TIFU by getting blackout drunk at..." },
-  { score: 54, risk: "yellow", sub: "r/confession", text: "I've been faking being productive..." },
-  { score: 12, risk: "green", sub: "r/programming", text: "Finally got my first PR merged!" },
+const FEATURES = [
+  {
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M12 2a9 9 0 0 1 9 9c0 3.18-1.65 5.98-4.13 7.6L12 22l-4.87-3.4A9 9 0 0 1 12 2z"/>
+        <path d="M12 8v4M12 16h.01"/>
+      </svg>
+    ),
+    title: "Role-aware risk scoring",
+    desc: "Risk is evaluated based on your profession. A lawyer and an influencer face completely different standards.",
+  },
+  {
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    ),
+    title: "AI reputation analysis",
+    desc: "Every post and comment is analyzed by GPT-4o for career-damaging language, context, and professional risk.",
+  },
+  {
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    ),
+    title: "Recruiter perspective",
+    desc: "See exactly what employers find during background checks before they do.",
+  },
+  {
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+    ),
+    title: "Rewrite suggestions",
+    desc: "For borderline content, get AI-generated safer alternatives you can use immediately.",
+  },
+  {
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    ),
+    title: "Historical scanning",
+    desc: "Scans your complete history — not just recent posts. Old content can resurface anytime.",
+  },
+  {
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+        <polyline points="17 6 23 6 23 12"/>
+      </svg>
+    ),
+    title: "Reputation score",
+    desc: "A single score from 0–100 that tracks your professional digital footprint over time.",
+  },
 ];
 
 export default function LandingPage() {
   const [, setLocation] = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div style={{ backgroundColor: "#09090B", color: "#FAFAFA", minHeight: "100vh" }}>
+
       {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2" data-testid="logo">
-            <span className="text-lg font-bold text-foreground">CleanSlate</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
-            <span className="text-lg font-bold text-primary">AI</span>
-          </div>
-          <div className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-foreground transition-colors">How It Works</a>
-            <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
-          </div>
-          <button
-            onClick={() => setLocation("/onboarding")}
-            data-testid="btn-get-started-nav"
-            className="bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
-          >
-            Get Started
-          </button>
+      <nav
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          height: "48px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 32px",
+          backgroundColor: scrolled ? "rgba(9,9,11,0.85)" : "transparent",
+          backdropFilter: scrolled ? "blur(8px)" : "none",
+          borderBottom: "1px solid #1C1C1F",
+          transition: "background-color 0.2s",
+        }}
+        data-testid="navbar"
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "1px" }}>
+          <span style={{ fontSize: "14px", fontWeight: 500, color: "#FAFAFA" }}>CleanSlate</span>
+          <span style={{ fontSize: "14px", fontWeight: 500, color: "#6366F1" }}>AI</span>
         </div>
-      </nav>
 
-      {/* Hero */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
-        {/* Background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent pointer-events-none" />
-
-        {/* Floating cards */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {floatingPosts.map((post, i) => (
-            <motion.div
-              key={i}
-              className="absolute bg-card border border-border rounded-xl p-3 w-52 shadow-xl shadow-black/30"
-              style={{
-                left: `${[8, 72, 5, 78][i]}%`,
-                top: `${[20, 15, 65, 60][i]}%`,
-              }}
-              animate={{
-                y: [0, -12, 0],
-                rotate: [0, i % 2 === 0 ? 1 : -1, 0],
-              }}
-              transition={{
-                duration: 4 + i * 0.7,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: i * 0.5,
-              }}
+        <div style={{ display: "flex", alignItems: "center", gap: "32px" }}>
+          {["Features", "How it works", "Pricing"].map((link) => (
+            <a
+              key={link}
+              href={`#${link.toLowerCase().replace(/\s+/g, "-")}`}
+              style={{ fontSize: "13px", color: "#71717A", textDecoration: "none" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#FAFAFA")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "#71717A")}
             >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs text-muted-foreground">{post.sub}</span>
-                <span
-                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                    post.risk === "red"
-                      ? "bg-destructive/20 text-destructive"
-                      : post.risk === "yellow"
-                      ? "bg-yellow-500/20 text-yellow-500"
-                      : "bg-emerald-500/20 text-emerald-500"
-                  }`}
-                >
-                  {post.score}
-                </span>
-              </div>
-              <p className="text-xs text-foreground/70 line-clamp-2">{post.text}</p>
-            </motion.div>
+              {link}
+            </a>
           ))}
         </div>
 
-        {/* Hero content */}
-        <div className="relative z-10 text-center max-w-3xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <div className="inline-flex items-center gap-2 text-xs text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 mb-6">
-              <Star size={12} className="fill-primary" />
-              <span>Trusted by 50,000+ professionals</span>
-            </div>
+        <button
+          onClick={() => setLocation("/onboarding")}
+          data-testid="btn-get-started-nav"
+          style={{
+            fontSize: "13px",
+            height: "30px",
+            padding: "0 12px",
+            border: "1px solid #27272A",
+            backgroundColor: "#111113",
+            color: "#FAFAFA",
+            borderRadius: "6px",
+            cursor: "pointer",
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#1C1C1F")}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#111113")}
+        >
+          Get started →
+        </button>
+      </nav>
 
-            <h1 className="text-5xl md:text-6xl font-extrabold text-foreground leading-tight mb-6 tracking-tight">
-              Your Past Posts{" "}
-              <span className="text-primary">Shouldn't Cost</span>{" "}
-              You Your Future
-            </h1>
-
-            <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">
-              CleanSlate AI scans your Reddit history using AI and flags content that could damage your
-              career — before recruiters find it.
-            </p>
-
-            <div className="flex flex-col items-center gap-4">
-              <button
-                onClick={() => setLocation("/onboarding")}
-                data-testid="btn-cta-hero"
-                className="group bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-base px-8 py-4 rounded-xl transition-all duration-200 flex items-center gap-3 shadow-lg shadow-primary/25"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 0C4.477 0 0 4.477 0 10s4.477 10 10 10 10-4.477 10-10S15.523 0 10 0zm4.95 7.05l-1.414 1.414A4.5 4.5 0 1 0 14.5 10h2a6.5 6.5 0 1 1-1.55-4.95z" />
-                </svg>
-                Connect Reddit &amp; Scan Free
-                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-              </button>
-              <p className="text-xs text-muted-foreground">
-                No password needed. Connects via Reddit OAuth.
-              </p>
-            </div>
-
-            {/* Trust badges */}
-            <div className="flex items-center justify-center gap-8 mt-14 flex-wrap">
-              {[
-                { icon: BarChart3, label: "200K+ Posts Analyzed" },
-                { icon: Users, label: "50K+ Users" },
-                { icon: Star, label: "4.9 Rating" },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Icon size={15} className="text-primary" />
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+      {/* Hero */}
+      <section
+        style={{
+          maxWidth: "640px",
+          margin: "0 auto",
+          paddingTop: "140px",
+          paddingBottom: "80px",
+          paddingLeft: "24px",
+          paddingRight: "24px",
+          textAlign: "center",
+        }}
+      >
+        {/* Eyebrow badge */}
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "8px",
+            border: "1px solid #27272A",
+            backgroundColor: "#111113",
+            borderRadius: "4px",
+            padding: "4px 12px",
+            marginBottom: "32px",
+          }}
+        >
+          <span
+            className="cs-pulse"
+            style={{
+              width: "6px",
+              height: "6px",
+              borderRadius: "50%",
+              backgroundColor: "#22C55E",
+              display: "inline-block",
+              flexShrink: 0,
+            }}
+          />
+          <span style={{ fontSize: "12px", color: "#71717A" }}>AI-powered reputation analysis</span>
         </div>
+
+        {/* Headline */}
+        <h1
+          style={{
+            fontSize: "clamp(36px, 5vw, 56px)",
+            fontWeight: 400,
+            lineHeight: 1.1,
+            color: "#FAFAFA",
+            margin: "0 0 24px",
+            letterSpacing: "-0.02em",
+          }}
+        >
+          Your{" "}
+          <span style={{ color: "#71717A" }}>past posts</span>{" "}
+          shouldn't define your future
+        </h1>
+
+        {/* Subheadline */}
+        <p
+          style={{
+            fontSize: "16px",
+            color: "#71717A",
+            fontWeight: 400,
+            lineHeight: 1.7,
+            maxWidth: "480px",
+            margin: "0 auto 32px",
+          }}
+        >
+          CleanSlate scans your Reddit history with AI and surfaces content that could
+          damage your reputation — before anyone else does.
+        </p>
+
+        {/* CTA buttons */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+          <button
+            onClick={() => setLocation("/onboarding")}
+            data-testid="btn-cta-hero"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              backgroundColor: "#6366F1",
+              color: "#FFFFFF",
+              fontSize: "14px",
+              height: "36px",
+              padding: "0 16px",
+              borderRadius: "6px",
+              border: "none",
+              cursor: "pointer",
+              fontWeight: 500,
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#4F46E5")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#6366F1")}
+          >
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" style={{ flexShrink: 0 }}>
+              <circle cx="10" cy="10" r="10" fill="currentColor" opacity="0.2" />
+              <path d="M10 0C4.48 0 0 4.48 0 10s4.48 10 10 10 10-4.48 10-10S15.52 0 10 0zm5.18 8.56l-1.06 1.06a4 4 0 1 0 1.06 2.88h2a6 6 0 1 1-2-4.94z" />
+            </svg>
+            Scan my Reddit
+          </button>
+
+          <button
+            onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}
+            data-testid="btn-how-it-works"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              backgroundColor: "transparent",
+              border: "1px solid #27272A",
+              color: "#71717A",
+              fontSize: "14px",
+              height: "36px",
+              padding: "0 16px",
+              borderRadius: "6px",
+              cursor: "pointer",
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = "#111113";
+              e.currentTarget.style.color = "#FAFAFA";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = "transparent";
+              e.currentTarget.style.color = "#71717A";
+            }}
+          >
+            See how it works
+          </button>
+        </div>
+
+        <p style={{ fontSize: "12px", color: "#3F3F46", marginTop: "16px" }}>
+          No account needed · Connects via Reddit OAuth · Free to start
+        </p>
       </section>
 
-      {/* Features */}
-      <section id="features" className="max-w-6xl mx-auto px-6 py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
+      {/* Social proof bar */}
+      <div
+        style={{
+          borderTop: "1px solid #1C1C1F",
+          borderBottom: "1px solid #1C1C1F",
+          padding: "20px 0",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "640px",
+            margin: "0 auto",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "0",
+          }}
         >
-          <h2 className="text-3xl font-bold text-foreground mb-4">
-            Protect your reputation with AI precision
-          </h2>
-          <p className="text-muted-foreground max-w-xl mx-auto">
-            Built specifically for professionals navigating the modern job market.
-          </p>
-        </motion.div>
-
-        <div className="grid md:grid-cols-3 gap-6">
           {[
-            {
-              icon: Shield,
-              title: "AI Risk Detection",
-              desc: "GPT-4o analyzes every post for career-damaging content tailored to your profession",
-            },
-            {
-              icon: Target,
-              title: "Role-Aware Scoring",
-              desc: "Risk is judged based on YOUR job — a lawyer and an influencer face different standards",
-            },
-            {
-              icon: Zap,
-              title: "Instant Cleanup Plan",
-              desc: "Get delete, hide, or rewrite suggestions for every flagged post",
-            },
-          ].map(({ icon: Icon, title, desc }, i) => (
-            <motion.div
-              key={title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="bg-card border border-border rounded-xl p-6 hover:border-primary/40 transition-colors"
-              data-testid={`feature-card-${i}`}
+            { num: "200K+", label: "Posts analyzed" },
+            { num: "98%", label: "Accuracy rate" },
+            { num: "< 3min", label: "Average scan time" },
+          ].map(({ num, label }, i) => (
+            <div
+              key={num}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                flex: 1,
+                borderRight: i < 2 ? "1px solid #1C1C1F" : "none",
+              }}
             >
-              <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center mb-4">
-                <Icon size={20} className="text-primary" />
+              <span style={{ fontSize: "20px", fontWeight: 500, color: "#FAFAFA" }}>{num}</span>
+              <span style={{ fontSize: "12px", color: "#71717A", marginTop: "2px" }}>{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Features */}
+      <section id="features" style={{ padding: "80px 32px", maxWidth: "960px", margin: "0 auto" }}>
+        <p
+          style={{
+            fontSize: "12px",
+            color: "#6366F1",
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            marginBottom: "16px",
+            fontWeight: 500,
+          }}
+        >
+          FEATURES
+        </p>
+        <h2
+          style={{
+            fontSize: "36px",
+            fontWeight: 400,
+            color: "#FAFAFA",
+            lineHeight: 1.15,
+            marginBottom: "64px",
+            letterSpacing: "-0.01em",
+          }}
+        >
+          Everything you need to protect your reputation
+        </h2>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gap: "48px 40px",
+          }}
+        >
+          {FEATURES.map(({ icon, title, desc }) => (
+            <div
+              key={title}
+              data-testid={`feature-${title.toLowerCase().replace(/\s+/g, "-").substring(0, 20)}`}
+              style={{ paddingLeft: "0" }}
+            >
+              <div style={{ color: "#6366F1", marginBottom: "16px" }}>{icon}</div>
+              <div style={{ fontSize: "15px", fontWeight: 500, color: "#FAFAFA", marginBottom: "6px" }}>
+                {title}
               </div>
-              <h3 className="font-semibold text-foreground mb-2">{title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
-            </motion.div>
+              <div style={{ fontSize: "14px", color: "#71717A", lineHeight: 1.6 }}>{desc}</div>
+            </div>
           ))}
         </div>
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="bg-card/40 border-y border-border py-24">
-        <div className="max-w-4xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
+      <section
+        id="how-it-works"
+        style={{ backgroundColor: "#111113", borderTop: "1px solid #1C1C1F", borderBottom: "1px solid #1C1C1F" }}
+      >
+        <div style={{ maxWidth: "960px", margin: "0 auto", padding: "80px 32px" }}>
+          <p
+            style={{
+              fontSize: "12px",
+              color: "#6366F1",
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              marginBottom: "16px",
+              fontWeight: 500,
+            }}
           >
-            <h2 className="text-3xl font-bold text-foreground mb-4">How It Works</h2>
-            <p className="text-muted-foreground">Four simple steps to a cleaner digital presence.</p>
-          </motion.div>
+            HOW IT WORKS
+          </p>
+          <h2
+            style={{
+              fontSize: "36px",
+              fontWeight: 400,
+              color: "#FAFAFA",
+              marginBottom: "64px",
+              letterSpacing: "-0.01em",
+            }}
+          >
+            Four steps to a cleaner profile
+          </h2>
 
-          <div className="grid md:grid-cols-4 gap-6">
-            {[
-              { num: "01", title: "Connect Reddit", desc: "One click OAuth — no password stored" },
-              { num: "02", title: "Set Your Role", desc: "Tell us your profession for tailored scoring" },
-              { num: "03", title: "AI Scans History", desc: "GPT-4o analyzes every post and comment" },
-              { num: "04", title: "Take Action", desc: "Review flags and delete, rewrite, or keep" },
-            ].map(({ num, title, desc }, i) => (
-              <motion.div
-                key={num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="text-center"
-                data-testid={`step-${num}`}
-              >
-                <div className="w-12 h-12 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center mx-auto mb-4">
-                  <span className="text-sm font-bold text-primary">{num}</span>
+          <div style={{ position: "relative" }}>
+            {/* Connecting line */}
+            <div
+              style={{
+                position: "absolute",
+                top: "16px",
+                left: "16px",
+                right: "16px",
+                height: "1px",
+                borderTop: "1px dashed #27272A",
+                zIndex: 0,
+              }}
+            />
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(4, 1fr)",
+                gap: "24px",
+                position: "relative",
+                zIndex: 1,
+              }}
+            >
+              {[
+                { n: "1", title: "Connect Reddit", desc: "One click OAuth — no password stored" },
+                { n: "2", title: "Set your role", desc: "Tell us your profession for accurate analysis" },
+                { n: "3", title: "AI scans everything", desc: "GPT-4o reviews your complete history" },
+                { n: "4", title: "Review and act", desc: "Delete, rewrite, or archive flagged content" },
+              ].map(({ n, title, desc }) => (
+                <div key={n} data-testid={`step-${n}`}>
+                  <div
+                    style={{
+                      width: "32px",
+                      height: "32px",
+                      backgroundColor: "#09090B",
+                      border: "1px solid #27272A",
+                      borderRadius: "8px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "13px",
+                      color: "#3F3F46",
+                      marginBottom: "20px",
+                    }}
+                  >
+                    {n}
+                  </div>
+                  <div style={{ fontSize: "15px", fontWeight: 500, color: "#FAFAFA", marginBottom: "8px" }}>
+                    {title}
+                  </div>
+                  <div style={{ fontSize: "13px", color: "#71717A", lineHeight: 1.6 }}>{desc}</div>
                 </div>
-                <h3 className="font-semibold text-foreground mb-2 text-sm">{title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
-              </motion.div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="max-w-3xl mx-auto px-6 py-24 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-3xl font-bold text-foreground mb-4">
-            Ready to protect your reputation?
-          </h2>
-          <p className="text-muted-foreground mb-8">
-            Join 50,000+ professionals who scan before recruiters do.
-          </p>
-          <button
-            onClick={() => setLocation("/onboarding")}
-            data-testid="btn-cta-bottom"
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-8 py-3.5 rounded-xl transition-colors inline-flex items-center gap-2"
-          >
-            Start Free Scan
-            <ChevronRight size={16} />
-          </button>
-        </motion.div>
-      </section>
-
       {/* Footer */}
-      <footer className="border-t border-border">
-        <div className="max-w-6xl mx-auto px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-bold text-foreground">CleanSlate</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
-              <span className="font-bold text-primary">AI</span>
+      <footer style={{ borderTop: "1px solid #1C1C1F", padding: "32px" }}>
+        <div
+          style={{
+            maxWidth: "960px",
+            margin: "0 auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: "16px",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "1px" }}>
+              <span style={{ fontSize: "13px", fontWeight: 500, color: "#FAFAFA" }}>CleanSlate</span>
+              <span style={{ fontSize: "13px", fontWeight: 500, color: "#6366F1" }}>AI</span>
             </div>
-            <p className="text-xs text-muted-foreground">Protect your reputation before it's too late</p>
+            <div style={{ display: "flex", gap: "24px" }}>
+              {["Features", "Privacy", "Terms", "Contact"].map((l) => (
+                <a key={l} href="#" style={{ fontSize: "12px", color: "#71717A", textDecoration: "none" }}>
+                  {l}
+                </a>
+              ))}
+            </div>
           </div>
-          <div className="flex gap-6 text-xs text-muted-foreground">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms</a>
-            <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontSize: "12px", color: "#71717A" }}>© 2024 CleanSlate AI</span>
+            <span style={{ fontSize: "12px", color: "#71717A" }}>Privacy · Terms</span>
           </div>
-          <p className="text-xs text-muted-foreground">© 2024 CleanSlate AI. All rights reserved.</p>
         </div>
       </footer>
     </div>

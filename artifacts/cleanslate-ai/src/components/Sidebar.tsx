@@ -1,7 +1,5 @@
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { Home, List, AlertTriangle, CheckCircle, Settings, LogOut } from "lucide-react";
-import { motion } from "framer-motion";
-import { cn } from "@/lib/utils";
 
 const navItems = [
   { label: "Overview", icon: Home, href: "/dashboard" },
@@ -12,68 +10,131 @@ const navItems = [
 ];
 
 export function Sidebar() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
 
   return (
-    <aside className="w-64 min-h-screen bg-background border-r border-border flex flex-col shrink-0">
-      <div className="p-6 border-b border-border">
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-bold text-foreground">CleanSlate</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-          <span className="text-lg font-bold text-primary">AI</span>
-        </div>
+    <aside
+      style={{
+        width: "220px",
+        minHeight: "100vh",
+        backgroundColor: "#09090B",
+        borderRight: "1px solid #1C1C1F",
+        display: "flex",
+        flexDirection: "column",
+        flexShrink: 0,
+      }}
+    >
+      {/* Logo */}
+      <div
+        style={{
+          padding: "16px 20px",
+          borderBottom: "1px solid #1C1C1F",
+          display: "flex",
+          alignItems: "center",
+          gap: "1px",
+          height: "48px",
+        }}
+      >
+        <span style={{ fontSize: "14px", fontWeight: 500, color: "#FAFAFA" }}>CleanSlate</span>
+        <span style={{ fontSize: "14px", fontWeight: 500, color: "#6366F1" }}>AI</span>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1">
+      {/* Nav */}
+      <nav style={{ flex: 1, paddingTop: "8px" }}>
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = location === "/dashboard" && item.href === "/dashboard";
+
           return (
-            <Link key={item.label} href={item.href}>
-              <div
-                className={cn(
-                  "relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition-colors group",
-                  isActive
-                    ? "text-foreground bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                )}
-                data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="sidebar-indicator"
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full"
-                  />
-                )}
-                <Icon size={16} />
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span className="ml-auto text-xs bg-destructive/20 text-destructive px-1.5 py-0.5 rounded-full font-semibold">
-                    {item.badge}
-                  </span>
-                )}
-              </div>
-            </Link>
+            <div
+              key={item.label}
+              onClick={() => setLocation(item.href)}
+              data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                height: "32px",
+                padding: "0 12px 0 20px",
+                fontSize: "13px",
+                color: isActive ? "#FAFAFA" : "#71717A",
+                backgroundColor: isActive ? "#111113" : "transparent",
+                borderLeft: isActive ? "3px solid #6366F1" : "3px solid transparent",
+                cursor: "pointer",
+                transition: "background-color 0.15s, color 0.15s",
+              }}
+              onMouseEnter={(e) => {
+                if (!isActive) {
+                  e.currentTarget.style.backgroundColor = "#111113";
+                  e.currentTarget.style.color = "#FAFAFA";
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isActive) {
+                  e.currentTarget.style.backgroundColor = "transparent";
+                  e.currentTarget.style.color = "#71717A";
+                }
+              }}
+            >
+              <Icon size={16} strokeWidth={1.5} />
+              <span style={{ flex: 1 }}>{item.label}</span>
+              {item.badge && (
+                <span
+                  style={{
+                    fontSize: "10px",
+                    fontWeight: 500,
+                    backgroundColor: "#27272A",
+                    color: "#EF4444",
+                    padding: "1px 6px",
+                    borderRadius: "4px",
+                  }}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </div>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold text-primary">
-            JD
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-foreground truncate">u/john_doe</p>
-            <p className="text-xs text-muted-foreground">Free plan</p>
-          </div>
-          <button
-            className="text-muted-foreground hover:text-foreground transition-colors"
-            data-testid="btn-signout"
-          >
-            <LogOut size={15} />
-          </button>
+      {/* Bottom user row */}
+      <div
+        style={{
+          borderTop: "1px solid #1C1C1F",
+          padding: "16px 20px",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+        }}
+      >
+        <div
+          style={{
+            width: "24px",
+            height: "24px",
+            borderRadius: "50%",
+            backgroundColor: "#27272A",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "10px",
+            color: "#71717A",
+            fontWeight: 500,
+            flexShrink: 0,
+          }}
+        >
+          JD
         </div>
+        <span style={{ fontSize: "13px", color: "#FAFAFA", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          u/john_doe
+        </span>
+        <button
+          style={{ background: "none", border: "none", cursor: "pointer", color: "#3F3F46", padding: 0, display: "flex" }}
+          data-testid="btn-signout"
+          onMouseEnter={(e) => (e.currentTarget.style.color = "#71717A")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "#3F3F46")}
+        >
+          <LogOut size={14} strokeWidth={1.5} />
+        </button>
       </div>
     </aside>
   );

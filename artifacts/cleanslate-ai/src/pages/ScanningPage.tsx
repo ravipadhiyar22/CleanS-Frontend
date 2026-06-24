@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "wouter";
 
 const DUMMY_POST_TITLES = [
@@ -7,11 +7,11 @@ const DUMMY_POST_TITLES = [
   "TIFU at work today — absolutely embarrassing",
   "Anyone else feel like they're faking it until they make it?",
   "Hot take: remote work is overrated",
-  "Just got my first promotion! Tips for the new role?",
-  "Rant: toxic coworkers are killing me",
+  "Just got my first promotion! Any tips?",
+  "Rant: toxic coworkers are draining me",
   "Finally finished my side project — sharing the journey",
   "Is it normal to hate Mondays this much?",
-  "Open source contribution milestone hit!",
+  "Open source contribution milestone hit today",
   "Confession: I haven't read the team docs in months",
 ];
 
@@ -27,59 +27,55 @@ export default function ScanningPage() {
   const [phase, setPhase] = useState(1);
   const [fetchProgress, setFetchProgress] = useState(0);
   const [analyzeProgress, setAnalyzeProgress] = useState(0);
-  const [visibleTitles, setVisibleTitles] = useState<string[]>([]);
+  const [currentTitle, setCurrentTitle] = useState(DUMMY_POST_TITLES[0]);
+  const [titleIndex, setTitleIndex] = useState(0);
   const [aiMessageIndex, setAiMessageIndex] = useState(0);
 
-  // Auto-redirect after 8 seconds
   useEffect(() => {
     const timer = setTimeout(() => setLocation("/dashboard"), 8000);
     return () => clearTimeout(timer);
   }, [setLocation]);
 
-  // Phase 1: fetch progress
+  // Phase 1 progress
   useEffect(() => {
     const interval = setInterval(() => {
       setFetchProgress((p) => {
         if (p >= 100) {
           clearInterval(interval);
-          setPhase(2);
+          setTimeout(() => setPhase(2), 300);
           return 100;
         }
-        return p + 2.5;
+        return p + 2;
       });
-    }, 60);
+    }, 50);
     return () => clearInterval(interval);
   }, []);
 
-  // Phase 1: live post feed
+  // Live post title cycling
   useEffect(() => {
-    let i = 0;
     const interval = setInterval(() => {
-      setVisibleTitles((prev) => {
-        const next = [DUMMY_POST_TITLES[i % DUMMY_POST_TITLES.length], ...prev].slice(0, 5);
+      setTitleIndex((i) => {
+        const next = (i + 1) % DUMMY_POST_TITLES.length;
+        setCurrentTitle(DUMMY_POST_TITLES[next]);
         return next;
       });
-      i++;
-    }, 300);
+    }, 500);
     return () => clearInterval(interval);
   }, []);
 
-  // Phase 2: analyze progress
+  // Phase 2 progress
   useEffect(() => {
     if (phase !== 2) return;
     const interval = setInterval(() => {
       setAnalyzeProgress((p) => {
-        if (p >= 100) {
-          clearInterval(interval);
-          return 100;
-        }
+        if (p >= 100) { clearInterval(interval); return 100; }
         return p + 1.5;
       });
     }, 80);
     return () => clearInterval(interval);
   }, [phase]);
 
-  // Phase 2: rotate AI messages
+  // AI message rotation
   useEffect(() => {
     if (phase !== 2) return;
     const interval = setInterval(() => {
@@ -92,118 +88,150 @@ export default function ScanningPage() {
   const analyzeCount = Math.round((analyzeProgress / 100) * 200);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-lg">
-        {/* Logo */}
-        <div className="flex items-center gap-2 justify-center mb-10">
-          <span className="text-xl font-bold text-foreground">CleanSlate</span>
-          <span className="w-2 h-2 rounded-full bg-primary inline-block" />
-          <span className="text-xl font-bold text-primary">AI</span>
-        </div>
-
-        {/* Avatar + username */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center text-2xl font-bold text-primary mb-3">
-            JD
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Scanning <span className="text-foreground font-semibold">u/john_doe</span>'s history
-          </p>
-        </div>
-
-        {/* Phases */}
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-6">
-          {/* Phase 1 */}
-          <div data-testid="scan-phase-1">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-foreground flex items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    phase === 1 ? "bg-primary animate-pulse" : "bg-emerald-500"
-                  }`}
-                />
-                Fetching Reddit History
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {fetchCount} / 200
-              </span>
-            </div>
-            <div className="h-2 bg-border rounded-full overflow-hidden mb-3">
-              <motion.div
-                className="h-full bg-primary rounded-full"
-                style={{ width: `${fetchProgress}%` }}
-                transition={{ duration: 0.1 }}
-              />
-            </div>
-
-            {/* Live feed */}
-            <div className="space-y-1 h-28 overflow-hidden">
-              <AnimatePresence>
-                {visibleTitles.map((title, i) => (
-                  <motion.div
-                    key={title + i}
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1 - i * 0.18, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-xs text-muted-foreground truncate py-0.5"
-                  >
-                    <span className="text-primary/50 mr-2">→</span>
-                    {title}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Phase 2 */}
-          <div
-            className={`transition-opacity duration-500 ${phase === 2 ? "opacity-100" : "opacity-40"}`}
-            data-testid="scan-phase-2"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-foreground flex items-center gap-2">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    phase === 2 ? "bg-primary animate-pulse" : "bg-border"
-                  }`}
-                />
-                AI Reputation Analysis
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {analyzeCount} / 200
-              </span>
-            </div>
-            <div className="h-2 bg-border rounded-full overflow-hidden mb-3">
-              <motion.div
-                className="h-full bg-indigo-400 rounded-full"
-                style={{ width: `${analyzeProgress}%` }}
-                transition={{ duration: 0.1 }}
-              />
-            </div>
-
-            {phase === 2 && (
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={aiMessageIndex}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.3 }}
-                  className="text-xs text-muted-foreground italic"
-                >
-                  {AI_MESSAGES[aiMessageIndex]}
-                </motion.p>
-              </AnimatePresence>
-            )}
-          </div>
-        </div>
-
-        <div className="text-center mt-6">
-          <p className="text-xs text-muted-foreground">~2 minutes remaining</p>
-          <p className="text-xs text-muted-foreground/50 mt-1">Redirecting to your dashboard shortly...</p>
-        </div>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#09090B",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        paddingTop: "120px",
+        paddingLeft: "24px",
+        paddingRight: "24px",
+      }}
+    >
+      {/* Avatar */}
+      <div
+        style={{
+          width: "40px",
+          height: "40px",
+          borderRadius: "50%",
+          backgroundColor: "#27272A",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "14px",
+          color: "#71717A",
+          marginBottom: "16px",
+          fontWeight: 500,
+        }}
+      >
+        u
       </div>
-    </div>
+      <p style={{ fontSize: "15px", color: "#FAFAFA", marginBottom: "4px" }}>u/john_doe</p>
+      <p style={{ fontSize: "13px", color: "#71717A", marginBottom: "64px" }}>
+        Analyzing Reddit history
+      </p>
+
+      {/* Progress section */}
+      <div style={{ width: "100%", maxWidth: "320px" }}>
+
+        {/* Phase 1 */}
+        <div style={{ marginBottom: "40px" }} data-testid="scan-phase-1">
+          <p style={{ fontSize: "12px", color: "#71717A", marginBottom: "12px" }}>
+            Phase 1 of 2 — Fetching posts
+          </p>
+          <div style={{ marginBottom: "4px" }}>
+            <span style={{ fontSize: "32px", fontWeight: 400, color: "#FAFAFA" }}>
+              {fetchCount}
+            </span>
+            <span style={{ fontSize: "20px", color: "#3F3F46" }}> / 200</span>
+          </div>
+          <p style={{ fontSize: "12px", color: "#71717A", marginBottom: "16px" }}>posts fetched</p>
+
+          <div
+            style={{
+              width: "100%",
+              height: "2px",
+              backgroundColor: "#1C1C1F",
+              borderRadius: "0",
+              overflow: "hidden",
+              marginBottom: "12px",
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                backgroundColor: "#6366F1",
+                width: `${fetchProgress}%`,
+                transition: "width 0.3s linear",
+              }}
+            />
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={currentTitle}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              style={{ fontSize: "13px", color: "#3F3F46", fontStyle: "italic", height: "20px" }}
+            >
+              {currentTitle}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+
+        {/* Phase 2 */}
+        <div
+          style={{ opacity: phase === 2 ? 1 : 0.3, transition: "opacity 0.4s" }}
+          data-testid="scan-phase-2"
+        >
+          <p style={{ fontSize: "12px", color: "#71717A", marginBottom: "12px" }}>
+            Phase 2 of 2 — AI analysis
+          </p>
+          <div style={{ marginBottom: "4px" }}>
+            <span style={{ fontSize: "32px", fontWeight: 400, color: "#FAFAFA" }}>
+              {analyzeCount}
+            </span>
+            <span style={{ fontSize: "20px", color: "#3F3F46" }}> / 200</span>
+          </div>
+          <p style={{ fontSize: "12px", color: "#71717A", marginBottom: "16px" }}>analyzed</p>
+
+          <div
+            style={{
+              width: "100%",
+              height: "2px",
+              backgroundColor: "#1C1C1F",
+              borderRadius: "0",
+              overflow: "hidden",
+              marginBottom: "12px",
+            }}
+          >
+            <div
+              style={{
+                height: "100%",
+                backgroundColor: "#6366F1",
+                width: `${analyzeProgress}%`,
+                transition: "width 0.3s linear",
+              }}
+            />
+          </div>
+
+          {phase === 2 && (
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={aiMessageIndex}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                style={{ fontSize: "13px", color: "#71717A", height: "20px" }}
+              >
+                {AI_MESSAGES[aiMessageIndex]}
+              </motion.p>
+            </AnimatePresence>
+          )}
+        </div>
+
+        <p style={{ fontSize: "12px", color: "#3F3F46", marginTop: "48px" }}>
+          ~2 min remaining
+        </p>
+      </div>
+    </motion.div>
   );
 }

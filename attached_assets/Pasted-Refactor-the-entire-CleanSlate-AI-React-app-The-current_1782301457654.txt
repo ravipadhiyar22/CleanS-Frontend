@@ -1,0 +1,599 @@
+Refactor the entire CleanSlate AI React app. The current version looks 
+AI-generated and generic. I need it rebuilt to look like a real premium 
+product — think Vercel, Linear, or Raycast website quality. 
+
+Do NOT change the functionality or routing. Only redesign everything visually 
+and structurally.
+
+============================================================
+THE CORE PROBLEMS TO FIX (read this first)
+============================================================
+
+1. SPACING IS TOO UNIFORM — AI sites use the same padding everywhere.
+   Real sites have intentional rhythm — tight in some places, 
+   breathable in others. Fix this.
+
+2. TYPOGRAPHY IS BLAND — Everything is the same weight and size.
+   Real sites use size contrast aggressively. One massive headline, 
+   supporting text much smaller. Never 3 things the same size next to 
+   each other.
+
+3. CARDS ALL LOOK THE SAME — Same border radius, same padding, same shadow.
+   Real sites mix card styles — some borderless, some outlined, 
+   some filled, some with left accent borders.
+
+4. BUTTONS LOOK DEFAULT — Fat, centered, generic indigo buttons everywhere.
+   Real sites have buttons that feel native to the context they're in.
+
+5. GRADIENTS AND GLOWS EVERYWHERE — AI sites abuse these. 
+   Remove all gradient backgrounds, glow effects, and blob shapes.
+   Replace with flat color and intentional contrast.
+
+6. HERO SECTION IS A TEMPLATE — Big headline, subtext, button, 
+   floating cards. It looks like every SaaS template. 
+   Redesign it completely (details below).
+
+7. NO VISUAL HIERARCHY IN DASHBOARD — Everything competes equally.
+   Real dashboards have one primary number the eye goes to first,
+   then secondary info, then detail.
+
+8. ANIMATIONS ARE OVERDONE — Bouncing, spinning, sliding everything
+   looks amateur. Real sites animate ONE thing per section, subtly.
+
+============================================================
+DESIGN RULES TO FOLLOW STRICTLY
+============================================================
+
+Font: Inter from Google Fonts
+- Headlines: 400 weight (yes, regular weight — not bold)
+  Large size creates the impact, not bold weight
+- Labels and UI text: 500 medium
+- Body text: 400, line-height 1.7
+- NEVER use font-weight 700 or 800 anywhere
+
+Colors — dark theme:
+--bg-base: #09090B         (main background, true near-black)
+--bg-surface: #111113      (card backgrounds)  
+--bg-elevated: #1C1C1F     (hover states, elevated cards)
+--border: #27272A          (default borders)
+--border-subtle: #1C1C1F   (very subtle separators)
+--text-primary: #FAFAFA    (main text)
+--text-secondary: #71717A  (supporting text)
+--text-tertiary: #3F3F46   (hints, disabled)
+--accent: #6366F1          (indigo — use sparingly)
+--red: #EF4444
+--amber: #F59E0B  
+--green: #22C55E
+
+Spacing scale — use ONLY these values:
+4px, 8px, 12px, 16px, 20px, 24px, 32px, 48px, 64px, 80px, 120px
+
+Border radius:
+- Small elements (badges, tags): 4px
+- Buttons: 6px
+- Cards: 8px
+- Large containers: 12px
+NO 16px, 20px, or 9999px pill shapes anywhere except risk level badges
+
+Border style:
+- Default cards: 1px solid #27272A
+- Subtle: 1px solid #1C1C1F
+- Accent left border (for flagged items): 3px solid [risk color]
+NO box shadows. NO glow effects. Borders only.
+
+============================================================
+LANDING PAGE — FULL REDESIGN
+============================================================
+
+NAVBAR:
+- Height: 48px exactly
+- Background: transparent, becomes #09090B/80 with backdrop-blur 
+  on scroll (use IntersectionObserver or scroll listener)
+- Logo: "CleanSlate" in #FAFAFA weight 500, "AI" in #6366F1 
+- Nav links: 13px, #71717A, hover → #FAFAFA, no underline
+- CTA button: 13px, height 30px, padding 0 12px, border 1px solid #27272A,
+  background #111113, text #FAFAFA, hover background #1C1C1F
+  Text: "Get started →"
+- A thin 1px border bottom on the navbar: #1C1C1F
+
+HERO:
+Remove the floating card animations. Remove any gradient orbs or blobs.
+
+Layout — centered, max-width 640px, top padding 140px:
+
+Line 1 (eyebrow): 
+Small pill badge — border 1px solid #27272A, background #111113,
+text 12px #71717A: "AI-powered reputation analysis"
+Add a small pulsing green dot (4px, #22C55E, keyframe pulse) before it
+
+Line 2 (headline):
+Font size: 56px on desktop, 36px mobile
+Font weight: 400 (regular)
+Color: #FAFAFA
+Line height: 1.1
+Text: "Your past posts shouldn't define your future"
+— Make "past posts" have color #71717A (gray) so only some words 
+are white. This is called editorial color contrast.
+
+Line 3 (subheadline):
+Font size: 16px
+Color: #71717A  
+Font weight: 400
+Max-width: 480px, centered
+Text: "CleanSlate scans your Reddit history with AI and surfaces 
+content that could damage your reputation — before anyone else does."
+
+CTA row:
+Two buttons side by side, centered, gap 8px:
+
+Primary button:
+- Background: #6366F1
+- Text: "Scan my Reddit" 14px white
+- Height: 36px, padding 0 16px, radius 6px
+- Hover: background #4F46E5
+- Left icon: Reddit alien SVG inline (small, 16px)
+
+Secondary button:  
+- Background: transparent
+- Border: 1px solid #27272A
+- Text: "See how it works" 14px #71717A
+- Height: 36px, padding 0 16px, radius 6px
+- Hover: background #111113, text #FAFAFA
+
+Below buttons: 
+"No account needed · Connects via Reddit OAuth · Free to start"
+Font size: 12px, color: #3F3F46, margin-top 16px
+
+SOCIAL PROOF:
+Below hero, a simple row with 1px top and bottom borders (#1C1C1F):
+padding 16px 0
+Three stats separated by vertical 1px dividers:
+"200K+" label "Posts analyzed"
+"98%" label "Accuracy rate"  
+"< 3min" label "Average scan time"
+Each: number in 20px #FAFAFA weight 500, 
+label in 12px #71717A below it. 
+Centered layout.
+
+FEATURES:
+Section padding: 80px top and bottom
+
+Section label (above headline):
+12px #6366F1 uppercase tracking-widest: "FEATURES"
+
+Section headline:
+36px, weight 400, #FAFAFA:
+"Everything you need to protect your reputation"
+
+Feature grid — 3 columns desktop, 1 mobile:
+Each feature is NOT a card. It is borderless:
+- Icon: 20px Tabler icon in #6366F1 at the top
+- Title: 15px #FAFAFA weight 500, margin-top 16px
+- Description: 14px #71717A line-height 1.6, margin-top 6px
+- A subtle 1px #1C1C1F left border on hover only
+
+Features:
+1. ti-brain — "Role-aware risk scoring" — 
+   "Risk is evaluated based on your profession. A lawyer and an 
+   influencer face completely different standards."
+
+2. ti-shield — "AI reputation analysis" — 
+   "Every post and comment is analyzed by GPT-4o for career-damaging 
+   language, context, and professional risk."
+
+3. ti-eye — "Recruiter perspective" —
+   "See exactly what employers find during background checks before 
+   they do."
+
+4. ti-pencil — "Rewrite suggestions" — 
+   "For borderline content, get AI-generated safer alternatives you 
+   can use immediately."
+
+5. ti-clock — "Historical scanning" — 
+   "Scans your complete history — not just recent posts. Old content 
+   can resurface anytime."
+
+6. ti-trending-down — "Reputation score" — 
+   "A single score from 0-100 that tracks your professional digital 
+   footprint over time."
+
+HOW IT WORKS:
+Background: #111113 (slightly different from base)
+Four steps in a horizontal row connected by a thin dashed line:
+
+Each step:
+- Number: 32px weight 400 #3F3F46 (subtle, not prominent)
+- Title: 15px #FAFAFA weight 500
+- Description: 13px #71717A
+
+Steps:
+1 "Connect Reddit" "One click OAuth — no password stored"
+2 "Set your role" "Tell us your profession for accurate analysis"
+3 "AI scans everything" "GPT-4o reviews your complete history"
+4 "Review and act" "Delete, rewrite, or archive flagged content"
+
+The connecting line between steps:
+A single 1px dashed line #27272A running horizontally through 
+the middle of the step numbers.
+
+FOOTER:
+Minimal. Black background.
+Two rows:
+Row 1: Logo left, nav links right (12px #71717A)
+Row 2: "© 2024 CleanSlate AI" left, "Privacy · Terms" right
+Both rows same font: 12px #71717A
+Top border: 1px solid #1C1C1F
+Padding: 32px 0
+
+============================================================
+ONBOARDING PAGE — REDESIGN
+============================================================
+
+Background: #09090B full screen
+
+Centered card — but NOT a white card. It is invisible. 
+No card background, no border. Just content floating on dark.
+Max width: 480px, centered with margin auto.
+
+Top: 
+Small step indicator — NOT a progress bar.
+Just text: "Step 1 of 2" in 12px #3F3F46
+
+Headline: 
+24px weight 400 #FAFAFA
+"What's your profession?"
+
+Subtext:
+14px #71717A
+"This lets us calibrate risk thresholds to your specific field."
+
+Profession grid — 3 columns, gap 8px:
+Each profession is a small card:
+- Default: background #111113, border 1px solid #27272A, 
+  radius 8px, padding 12px 16px
+- Contains: emoji (18px) + text (13px #71717A)
+- Hover: border color #3F3F46
+- Selected: border 1px solid #6366F1, background #111113,
+  text color #FAFAFA, small checkmark icon top right (10px #6366F1)
+- NO transform scale or dramatic animation on select
+- Just a border color change — clean and minimal
+
+Step 2 checkboxes:
+Each option is a row:
+- Full width, padding 12px 0
+- Border bottom 1px solid #1C1C1F (not a card, just a list)
+- Left: custom checkbox (16px square, border 1px #27272A, 
+  checked: background #6366F1, checkmark white)
+- Right: label 14px #FAFAFA, description 12px #71717A below it
+- NO card background per item
+
+Continue button:
+Full width, height 40px, background #6366F1, radius 6px,
+text 14px white "Continue →"
+Only appears after a selection is made (conditional render)
+
+============================================================
+SCANNING PAGE — REDESIGN
+============================================================
+
+Background: #09090B, centered content, padding-top 120px
+
+Reddit avatar:
+40px circle, background #27272A, letter "u" in center
+Below: "u/john_doe" 15px #FAFAFA, then "Analyzing Reddit history" 
+13px #71717A
+
+Progress section — two phases, stacked:
+
+Phase label:
+12px #71717A "Phase 1 of 2 — Fetching posts"
+
+Count:
+32px weight 400 #FAFAFA "187 / 200"
+12px #71717A below "posts fetched"
+
+Progress bar:
+Full width (max 320px), height 2px (very thin),
+background #1C1C1F, fill #6366F1
+NO rounded caps — just a straight 2px line
+Animated with CSS width transition
+
+Live feed:
+Below the bar, a single line that changes every 500ms
+Shows current post title being fetched
+13px #3F3F46 italic
+No list, just one line at a time fading in/out
+
+Rotating status message (Phase 2):
+"Checking for offensive language..."
+Font size 13px, color #71717A
+Changes every 2s with opacity 0 → 1 transition only
+
+Time estimate:
+"~2 min remaining" 12px #3F3F46 at bottom
+
+============================================================
+DASHBOARD — REDESIGN
+============================================================
+
+SIDEBAR:
+Width: 220px, background #09090B, 
+right border: 1px solid #1C1C1F
+
+Logo area: padding 16px 20px, border-bottom 1px solid #1C1C1F
+
+Nav items:
+Height 32px each, padding 0 12px 0 20px
+Font size 13px, color #71717A
+Left icon (Tabler, 16px) + label
+Active state: text #FAFAFA, background #111113, 
+              left 3px solid #6366F1 accent
+Hover: text #FAFAFA, background #111113 (no accent)
+NO rounded corners on nav items — full width flush left
+
+Badge on "Red Flags": 
+Small pill 10px font, background #27272A, text #EF4444
+Float right on the row
+
+Bottom of sidebar:
+Avatar row — 24px circle + "u/john_doe" 13px + sign out icon
+Border top 1px solid #1C1C1F, padding 16px 20px
+
+TOPBAR (main content area):
+Height 48px, border-bottom 1px solid #1C1C1F
+Left: page title "Overview" 15px #FAFAFA weight 500
+Right: "Last scanned 2 hours ago" 12px #71717A 
+       + "Rescan" button (small, outlined, 12px)
+
+STATS ROW — 4 cards, each different:
+
+Card 1 — REPUTATION SCORE (larger, more prominent):
+Background #111113, border 1px solid #27272A, radius 8px
+Padding 20px 24px
+
+Top: "Reputation Score" 12px #71717A
+Big number: "74" — 48px weight 400
+Color the number based on score:
+  70-100: #22C55E (green)
+  40-69: #F59E0B (amber)  
+  0-39: #EF4444 (red)
+Below number: "/100" in 20px #3F3F46
+Subtext: "Moderate risk" 12px #71717A
+
+Cards 2, 3, 4 — smaller metric cards:
+Background #111113, border 1px solid #27272A, radius 8px
+Padding 16px 20px
+Label 12px #71717A top
+Number 24px weight 400 #FAFAFA
+Subtext 11px #3F3F46
+
+"200" "Posts scanned"
+"12" "High risk" — number color #EF4444
+"28" "Need review" — number color #F59E0B
+
+BELOW STATS — two column layout (60/40 split):
+
+Left column — Risk breakdown:
+Title "Score breakdown" 13px #FAFAFA weight 500
+
+Three score rows, each:
+Label 13px #71717A + score number 13px #FAFAFA right-aligned
+Below: thin 2px progress bar full width
+  Background #1C1C1F, fill color matches risk
+
+"Overall" 74  [████████░░] #22C55E
+"Professional risk" 68  [███████░░░] #F59E0B
+"Recruiter view" 71  [███████░░░] #22C55E
+
+Below scores — a note box:
+Background #111113, border-left 3px solid #6366F1, 
+padding 10px 12px, radius 0 4px 4px 0
+Text: 12px #71717A "Scanned as: Lawyer · Conservative mode"
+
+Right column — Risk distribution:
+Title "Content breakdown" 13px #FAFAFA weight 500
+
+NOT a pie chart. Use a horizontal stacked bar instead:
+One bar, full width, height 8px, radius 4px
+Divided into three colored segments proportionally:
+Red (#EF4444) | Amber (#F59E0B) | Green (#22C55E)
+
+Below bar, a legend:
+Three rows:
+● Red dot + "High risk" + "12 posts" right aligned
+● Amber dot + "Review" + "28 posts"  
+● Green dot + "Safe" + "160 posts"
+Dots are 6px circles. Font 13px.
+Each row: full width flex, space-between
+
+POST LIST SECTION:
+
+Title row:
+"Posts requiring attention" 15px #FAFAFA weight 500 left
+"Export report" 12px #71717A with ti-download icon right
+
+Filter tabs — NOT pill buttons:
+Just text tabs with a 2px bottom border on active:
+"All  12" | "High risk  12" | "Review  28" | "Safe  160"
+Font 13px, inactive color #71717A, active color #FAFAFA
+Active has border-bottom 2px solid #6366F1
+Tab bar has border-bottom 1px solid #1C1C1F
+
+POST CARDS — redesign completely:
+
+Each post card is a TABLE ROW not a grid card.
+A flat list, each item separated by 1px solid #1C1C1F border.
+No card shadow, no card background (use bg-surface only on hover).
+
+Each row contains:
+Left — Risk indicator:
+  A 3px left border in risk color
+  Colored dot 8px circle
+
+Content area (flex column):
+  Top line: Subreddit "r/politics" 12px #71717A 
+            + Date "Jan 2021" 12px #3F3F46 (right)
+  Main text: 14px #FAFAFA, single line truncated
+  Bottom line: Risk categories as small inline tags
+    Each tag: border 1px solid [risk color at 30% opacity],
+              text 11px [risk color], padding 2px 6px, radius 4px
+
+Right side:
+  Risk score: 20px weight 500 [risk color]
+  Action button: 11px text only button, no border
+    Red posts: "Delete" in #EF4444
+    Yellow: "Review" in #F59E0B
+    Green: "Keep" in #71717A
+
+Hover on row: background changes to #111113
+
+============================================================
+POST DETAIL PAGE — REDESIGN
+============================================================
+
+Back button:
+"← Overview" 13px #71717A, hover #FAFAFA
+No button styles, just text with cursor pointer
+
+Two column layout (55/45):
+
+LEFT — Post content:
+Title "Original post" 13px #71717A weight 500
+
+Content card:
+Background #111113, border 1px solid #27272A, 
+border-left 3px solid [risk color], radius 0 8px 8px 0
+Padding 20px
+
+Post text: 15px #FAFAFA, line-height 1.7
+Below text: metadata row — platform icon + subreddit + date
+All 12px #71717A
+
+RIGHT — AI Analysis:
+
+Risk score display:
+Large: "91" in 56px weight 400 [risk color]
+"/100" in 24px #3F3F46
+"HIGH RISK" badge below: 11px all caps, 
+background [risk color at 15%], text [risk color], 
+padding 4px 8px, radius 4px
+
+"Why this matters for a Lawyer" 
+12px #71717A uppercase tracking-wide as label
+
+Analysis text:
+14px #FAFAFA line-height 1.7
+(AI explanation text)
+
+Recruiter flag:
+Small row: ti-eye icon 14px + "Recruiter would flag this" 
+13px, text #EF4444
+
+Risk tags section:
+Label "Categories" 12px #71717A
+Tags same style as in post list
+
+Contextual note:
+Background #111113, border-left 3px solid #27272A
+Padding 10px 12px
+"Contextual note:" 11px #71717A + note text 13px #71717A
+
+Action buttons section:
+Title "Recommended action" 13px #FAFAFA
+
+Three buttons stacked, full width:
+Each is 40px height, radius 6px, font 14px
+
+[🗑 Delete this post]  background #EF4444/10, border 1px solid #EF4444/20, text #EF4444
+[👁 Hide from profile]  background #F59E0B/10, border 1px solid #F59E0B/20, text #F59E0B
+[✓ Keep as is]          background #22C55E/10, border 1px solid #22C55E/20, text #22C55E
+
+If rewrite suggestion exists:
+Card below actions:
+Background #111113, border 1px solid #27272A, radius 8px
+Label: "AI suggested rewrite" 12px #22C55E weight 500
+Text: 14px #FAFAFA italic, line-height 1.7
+"Copy" button top right: 12px #71717A with ti-copy icon
+
+============================================================
+ANIMATION RULES — STRICT
+============================================================
+
+Use Framer Motion but be extremely minimal.
+
+ALLOWED:
+- Page transition: opacity 0→1, y: 12→0, duration 0.2s, ease "easeOut"
+  Apply this to the entire page wrapper only.
+
+- List stagger: each post row fades in with 40ms stagger delay.
+  opacity 0→1, y: 4→0. That's it. No scale.
+
+- Number count-up on dashboard stats: use a simple useEffect with
+  setInterval incrementing from 0 to target over 800ms.
+
+- Tab switch: opacity 0→1 on content change, duration 0.15s.
+
+- Scanning progress bar: CSS transition width 0.3s linear.
+
+NOT ALLOWED:
+- No bounce (type: "spring" with bounce > 0)
+- No scale animations on cards
+- No rotate animations
+- No glow animations  
+- No looping animations except the pulsing green dot in hero
+- No parallax effects
+- No scroll-triggered animations
+
+The pulsing dot animation (hero eyebrow):
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+animation: pulse 2s ease-in-out infinite;
+
+============================================================
+WHAT TO REMOVE ENTIRELY
+============================================================
+
+- All gradient text (background-clip: text)
+- All box-shadows
+- All backdrop-blur except the navbar scroll effect
+- All gradient backgrounds (linear-gradient, radial-gradient)
+- All glow/neon effects  
+- All border-radius above 12px except the pulsing dot
+- All font-weight 700 or 800
+- All uppercase text except risk badges and the section labels
+- Any animated floating cards in the hero
+- Any blob or orb shapes
+- The Recharts PieChart — replace with the stacked bar described above
+
+============================================================
+COMPONENT ARCHITECTURE — DO NOT CHANGE
+============================================================
+Keep all existing components and routing exactly as they are.
+Only change the JSX and CSS/Tailwind classes inside each component.
+Keep all dummy data, keep all React Router routes, keep all 
+Framer Motion imports.
+
+Install if not already installed:
+- framer-motion
+- lucide-react (keep existing icon imports)
+- recharts (keep for the AreaChart only)
+
+The RadialBarChart can be replaced with the stacked progress bars 
+described above — no Recharts needed for that anymore.
+
+============================================================
+FINAL GOAL
+============================================================
+
+When finished, the site should look like it was designed by a 
+senior product designer who has worked at a YC startup. 
+
+Clean, intentional, every element has a reason to be there. 
+No decoration for decoration's sake. Typography does the heavy 
+lifting. Contrast creates hierarchy. Whitespace creates premium feel.
+
+If something feels "too much" — remove it. 
+If something is decorative but not functional — remove it.
+Less is always more here.

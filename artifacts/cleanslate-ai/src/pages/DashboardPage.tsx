@@ -1,197 +1,305 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Download } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { StatsCard } from "@/components/StatsCard";
-import { ReputationGauge } from "@/components/ReputationGauge";
 import { RiskDistribution } from "@/components/RiskDistribution";
 import { ActivityChart } from "@/components/ActivityChart";
 import { PostCard } from "@/components/PostCard";
 import { dummyPosts, dummyStats } from "@/data/dummyPosts";
 
-const TABS = ["All", "High Risk", "Review", "Safe"] as const;
+const TABS = ["All", "High risk", "Review", "Safe"] as const;
 type Tab = typeof TABS[number];
+
+const tabCounts: Record<Tab, number> = {
+  All: dummyPosts.length,
+  "High risk": dummyPosts.filter((p) => p.riskLevel === "red").length,
+  Review: dummyPosts.filter((p) => p.riskLevel === "yellow").length,
+  Safe: dummyPosts.filter((p) => p.riskLevel === "green").length,
+};
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<Tab>("All");
 
   const filteredPosts = dummyPosts.filter((p) => {
     if (activeTab === "All") return true;
-    if (activeTab === "High Risk") return p.riskLevel === "red";
+    if (activeTab === "High risk") return p.riskLevel === "red";
     if (activeTab === "Review") return p.riskLevel === "yellow";
     if (activeTab === "Safe") return p.riskLevel === "green";
     return true;
   });
 
-  const tabCounts = {
-    All: dummyPosts.length,
-    "High Risk": dummyPosts.filter((p) => p.riskLevel === "red").length,
-    Review: dummyPosts.filter((p) => p.riskLevel === "yellow").length,
-    Safe: dummyPosts.filter((p) => p.riskLevel === "green").length,
-  };
-
-  const tabColors: Record<Tab, string> = {
-    All: "",
-    "High Risk": "text-destructive",
-    Review: "text-yellow-500",
-    Safe: "text-emerald-500",
-  };
-
   return (
-    <div className="flex min-h-screen bg-background">
+    <div style={{ display: "flex", minHeight: "100vh", backgroundColor: "#09090B" }}>
       <Sidebar />
 
-      <main className="flex-1 overflow-auto">
-        <div className="max-w-6xl mx-auto p-8">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <h1 className="text-2xl font-bold text-foreground">Overview</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Reddit account reputation report for <span className="text-foreground font-medium">u/john_doe</span>
-            </p>
-          </motion.div>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+
+        {/* Topbar */}
+        <div
+          style={{
+            height: "48px",
+            borderBottom: "1px solid #1C1C1F",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 24px",
+            flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: "15px", color: "#FAFAFA", fontWeight: 500 }}>Overview</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <span style={{ fontSize: "12px", color: "#71717A" }}>Last scanned 2 hours ago</span>
+            <button
+              style={{
+                fontSize: "12px",
+                color: "#71717A",
+                border: "1px solid #27272A",
+                backgroundColor: "transparent",
+                borderRadius: "4px",
+                padding: "3px 8px",
+                cursor: "pointer",
+              }}
+              data-testid="btn-rescan"
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#FAFAFA")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "#71717A")}
+            >
+              Rescan
+            </button>
+          </div>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          style={{ flex: 1, padding: "24px", overflowY: "auto" }}
+        >
 
           {/* Stats row */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1.4fr 1fr 1fr 1fr",
+              gap: "12px",
+              marginBottom: "24px",
+            }}
+            data-testid="stats-row"
+          >
             <StatsCard
               title="Reputation Score"
               value={dummyStats.reputationScore}
               suffix="/100"
-              subtitle="Moderate Risk"
+              subtitle="Moderate risk"
               valueColor="indigo"
+              large
             />
-            <StatsCard
-              title="Posts Scanned"
-              value={dummyStats.totalPostsScanned}
-              subtitle="Total analyzed"
-            />
-            <StatsCard
-              title="High Risk"
-              value={dummyStats.highRisk}
-              subtitle="Immediate action needed"
-              valueColor="red"
-            />
-            <StatsCard
-              title="Needs Review"
-              value={dummyStats.needsReview}
-              subtitle="Moderate concern"
-              valueColor="amber"
-            />
+            <StatsCard title="Posts scanned" value={dummyStats.totalPostsScanned} subtitle="Total analyzed" />
+            <StatsCard title="High risk" value={dummyStats.highRisk} subtitle="Immediate action" valueColor="red" />
+            <StatsCard title="Need review" value={dummyStats.needsReview} subtitle="Moderate concern" valueColor="amber" />
           </div>
 
-          {/* Charts row */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
-            {/* Left: gauge + score breakdown */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="bg-card border border-border rounded-xl p-6"
-              data-testid="reputation-gauge-card"
-            >
-              <h3 className="text-sm font-semibold text-foreground mb-4">Reputation Breakdown</h3>
-              <div className="flex flex-col items-center">
-                <ReputationGauge score={dummyStats.reputationScore} />
+          {/* Two column section */}
+          <div style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: "12px", marginBottom: "32px" }}>
 
-                <div className="w-full mt-4 space-y-3">
-                  {[
-                    { label: "Overall Score", value: dummyStats.reputationScore, color: "bg-primary" },
-                    { label: "Professional Risk", value: dummyStats.professionalRisk, color: "bg-yellow-500" },
-                    { label: "Recruiter View", value: dummyStats.recruiterView, color: "bg-emerald-500" },
-                  ].map(({ label, value, color }) => (
-                    <div key={label}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-muted-foreground">{label}</span>
-                        <span className="text-foreground font-semibold">{value}</span>
-                      </div>
-                      <div className="h-1.5 bg-border rounded-full overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${value}%` }}
-                          transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
-                          className={`h-full ${color} rounded-full`}
-                        />
-                      </div>
+            {/* Left: Score breakdown */}
+            <div
+              style={{
+                backgroundColor: "#111113",
+                border: "1px solid #27272A",
+                borderRadius: "8px",
+                padding: "20px",
+              }}
+              data-testid="score-breakdown-card"
+            >
+              <p style={{ fontSize: "13px", color: "#FAFAFA", fontWeight: 500, marginBottom: "20px" }}>
+                Score breakdown
+              </p>
+
+              {[
+                { label: "Overall", score: dummyStats.reputationScore },
+                { label: "Professional risk", score: dummyStats.professionalRisk },
+                { label: "Recruiter view", score: dummyStats.recruiterView },
+              ].map(({ label, score }) => {
+                const color = score >= 70 ? "#22C55E" : score >= 40 ? "#F59E0B" : "#EF4444";
+                return (
+                  <div key={label} style={{ marginBottom: "16px" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        marginBottom: "6px",
+                      }}
+                    >
+                      <span style={{ fontSize: "13px", color: "#71717A" }}>{label}</span>
+                      <span style={{ fontSize: "13px", color: "#FAFAFA" }}>{score}</span>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+                    <div
+                      style={{
+                        width: "100%",
+                        height: "2px",
+                        backgroundColor: "#1C1C1F",
+                      }}
+                    >
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${score}%` }}
+                        transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+                        style={{ height: "100%", backgroundColor: color }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
 
-            {/* Right: donut + timeline */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-              className="bg-card border border-border rounded-xl p-6 space-y-6"
-              data-testid="risk-charts-card"
-            >
-              <div>
-                <h3 className="text-sm font-semibold text-foreground mb-2">Risk Distribution</h3>
-                <RiskDistribution
-                  highRisk={dummyStats.highRisk}
-                  review={dummyStats.needsReview}
-                  safe={dummyStats.safe}
-                />
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-foreground mb-2">Activity Timeline</h3>
-                <ActivityChart data={dummyStats.activityData} />
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Flagged Posts */}
-          <div data-testid="flagged-posts-section">
-            <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-              <h2 className="text-base font-semibold text-foreground">Posts Requiring Attention</h2>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground bg-card border border-border rounded-lg px-3 py-2 cursor-pointer hover:border-primary/40 transition-colors">
-                Sort by: Risk Score
-                <ChevronDown size={12} />
+              {/* Note box */}
+              <div
+                style={{
+                  backgroundColor: "#111113",
+                  borderLeft: "3px solid #6366F1",
+                  borderRadius: "0 4px 4px 0",
+                  padding: "10px 12px",
+                  marginTop: "8px",
+                }}
+              >
+                <span style={{ fontSize: "12px", color: "#71717A" }}>
+                  Scanned as: Lawyer · Conservative mode
+                </span>
               </div>
             </div>
 
-            {/* Filter tabs */}
-            <div className="flex gap-1 mb-6 bg-card/60 border border-border rounded-xl p-1 w-fit">
+            {/* Right: Content breakdown */}
+            <div
+              style={{
+                backgroundColor: "#111113",
+                border: "1px solid #27272A",
+                borderRadius: "8px",
+                padding: "20px",
+              }}
+              data-testid="content-breakdown-card"
+            >
+              <p style={{ fontSize: "13px", color: "#FAFAFA", fontWeight: 500, marginBottom: "20px" }}>
+                Content breakdown
+              </p>
+              <RiskDistribution
+                highRisk={dummyStats.highRisk}
+                review={dummyStats.needsReview}
+                safe={dummyStats.safe}
+              />
+
+              <div style={{ marginTop: "24px" }}>
+                <p style={{ fontSize: "13px", color: "#FAFAFA", fontWeight: 500, marginBottom: "12px" }}>
+                  Activity timeline
+                </p>
+                <ActivityChart data={dummyStats.activityData} />
+              </div>
+            </div>
+          </div>
+
+          {/* Posts section */}
+          <div data-testid="flagged-posts-section">
+            {/* Title row */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "16px",
+              }}
+            >
+              <span style={{ fontSize: "15px", color: "#FAFAFA", fontWeight: 500 }}>
+                Posts requiring attention
+              </span>
+              <button
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "12px",
+                  color: "#71717A",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  padding: 0,
+                }}
+                data-testid="btn-export"
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#FAFAFA")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "#71717A")}
+              >
+                <Download size={13} strokeWidth={1.5} />
+                Export report
+              </button>
+            </div>
+
+            {/* Tabs */}
+            <div style={{ borderBottom: "1px solid #1C1C1F", marginBottom: "0", display: "flex", gap: "0" }}>
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
                   data-testid={`tab-${tab.toLowerCase().replace(/\s+/g, "-")}`}
-                  className={`relative px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 ${
-                    activeTab === tab
-                      ? "text-foreground"
-                      : `text-muted-foreground hover:text-foreground ${tabColors[tab]}`
-                  }`}
+                  style={{
+                    fontSize: "13px",
+                    color: activeTab === tab ? "#FAFAFA" : "#71717A",
+                    background: "none",
+                    border: "none",
+                    borderBottom: activeTab === tab ? "2px solid #6366F1" : "2px solid transparent",
+                    cursor: "pointer",
+                    padding: "0 16px 10px",
+                    marginBottom: "-1px",
+                    transition: "color 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (activeTab !== tab) e.currentTarget.style.color = "#FAFAFA";
+                  }}
+                  onMouseLeave={(e) => {
+                    if (activeTab !== tab) e.currentTarget.style.color = "#71717A";
+                  }}
                 >
-                  {activeTab === tab && (
-                    <motion.div
-                      layoutId="tab-indicator"
-                      className="absolute inset-0 bg-primary/15 border border-primary/30 rounded-lg"
-                    />
-                  )}
-                  <span className="relative">
-                    {tab}
-                    <span className="ml-1.5 text-muted-foreground">
-                      {tabCounts[tab]}
-                    </span>
-                  </span>
+                  {tab}&nbsp;&nbsp;
+                  <span style={{ color: "#3F3F46" }}>{tabCounts[tab]}</span>
                 </button>
               ))}
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredPosts.map((post, index) => (
-                <PostCard key={post.id} post={post} index={index} />
-              ))}
+            {/* Post list */}
+            <div
+              style={{
+                backgroundColor: "#111113",
+                border: "1px solid #27272A",
+                borderTop: "none",
+                borderRadius: "0 0 8px 8px",
+              }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.15 }}
+                >
+                  {filteredPosts.length === 0 ? (
+                    <div
+                      style={{
+                        padding: "48px 24px",
+                        textAlign: "center",
+                        fontSize: "13px",
+                        color: "#71717A",
+                      }}
+                    >
+                      No posts in this category
+                    </div>
+                  ) : (
+                    filteredPosts.map((post, index) => (
+                      <PostCard key={post.id} post={post} index={index} />
+                    ))
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
-        </div>
-      </main>
+        </motion.div>
+      </div>
     </div>
   );
 }

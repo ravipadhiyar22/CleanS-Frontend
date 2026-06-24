@@ -1,7 +1,5 @@
 import { motion } from "framer-motion";
-import { Trash2, Edit3, Check } from "lucide-react";
 import { useLocation } from "wouter";
-import { RiskBadge } from "./RiskBadge";
 import type { Post } from "@/data/dummyPosts";
 
 interface PostCardProps {
@@ -9,95 +7,151 @@ interface PostCardProps {
   index: number;
 }
 
+function riskColor(level: Post["riskLevel"]) {
+  if (level === "red") return "#EF4444";
+  if (level === "yellow") return "#F59E0B";
+  return "#22C55E";
+}
+
+function categoryLabel(cat: string) {
+  return cat.replace(/_/g, " ");
+}
+
 export function PostCard({ post, index }: PostCardProps) {
   const [, setLocation] = useLocation();
+  const color = riskColor(post.riskLevel);
 
-  const categoryLabel = (cat: string) =>
-    cat.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-
-  const handleAction = (e: React.MouseEvent, action: string) => {
-    e.stopPropagation();
-    console.log(`Action: ${action} on post ${post.id}`);
-  };
+  const actionLabel = post.suggestedAction === "delete"
+    ? "Delete"
+    : post.suggestedAction === "rewrite"
+    ? "Review"
+    : "Keep";
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.08, duration: 0.3 }}
+      transition={{ delay: index * 0.04, duration: 0.2, ease: "easeOut" }}
       onClick={() => setLocation(`/post/${post.id}`)}
-      className="bg-card border border-border rounded-xl p-5 cursor-pointer hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5 transition-all duration-200 flex flex-col gap-3"
       data-testid={`post-card-${post.id}`}
+      style={{
+        display: "flex",
+        alignItems: "stretch",
+        borderBottom: "1px solid #1C1C1F",
+        cursor: "pointer",
+        transition: "background-color 0.15s",
+      }}
+      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#111113")}
+      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className={`text-2xl font-bold ${
-              post.riskLevel === "red"
-                ? "text-destructive"
-                : post.riskLevel === "yellow"
-                ? "text-yellow-500"
-                : "text-emerald-500"
-            }`}
+      {/* Left risk accent */}
+      <div
+        style={{
+          width: "3px",
+          flexShrink: 0,
+          backgroundColor: color,
+        }}
+      />
+
+      {/* Center dot + content */}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "flex-start",
+          gap: "12px",
+          padding: "14px 16px",
+          minWidth: 0,
+        }}
+      >
+        <div
+          style={{
+            width: "8px",
+            height: "8px",
+            borderRadius: "50%",
+            backgroundColor: color,
+            flexShrink: 0,
+            marginTop: "5px",
+          }}
+        />
+
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {/* Top meta */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "4px",
+            }}
           >
-            {post.riskScore}
-          </span>
-          <span className="text-xs text-muted-foreground font-medium">/ 100</span>
-          <span className="text-xs text-muted-foreground border border-border rounded px-2 py-0.5 capitalize">
-            {post.type}
-          </span>
+            <span style={{ fontSize: "12px", color: "#71717A" }}>{post.subreddit}</span>
+            <span style={{ fontSize: "12px", color: "#3F3F46" }}>{post.date}</span>
+          </div>
+
+          {/* Main content */}
+          <p
+            style={{
+              fontSize: "14px",
+              color: "#FAFAFA",
+              lineHeight: 1.5,
+              marginBottom: "8px",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {post.content}
+          </p>
+
+          {/* Category tags */}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+            {post.categories.map((cat) => (
+              <span
+                key={cat}
+                style={{
+                  fontSize: "11px",
+                  color: cat === "safe" ? "#22C55E" : color,
+                  border: `1px solid ${cat === "safe" ? "rgba(34,197,94,0.3)" : color + "4D"}`,
+                  padding: "2px 6px",
+                  borderRadius: "4px",
+                }}
+              >
+                {categoryLabel(cat)}
+              </span>
+            ))}
+          </div>
         </div>
-        <RiskBadge level={post.riskLevel} />
       </div>
 
-      <div>
-        <p className="text-xs text-primary font-medium mb-1">{post.subreddit}</p>
-        <p className="text-sm text-foreground/90 line-clamp-2 leading-relaxed">{post.content}</p>
-      </div>
-
-      <p className="text-xs text-muted-foreground">{post.date}</p>
-
-      <div className="flex flex-wrap gap-1.5">
-        {post.categories.map((cat) => (
-          <span
-            key={cat}
-            className={`text-xs px-2 py-0.5 rounded-full border ${
-              cat === "safe"
-                ? "border-emerald-500/30 text-emerald-500 bg-emerald-500/10"
-                : "border-border text-muted-foreground bg-muted/30"
-            }`}
-          >
-            {categoryLabel(cat)}
-          </span>
-        ))}
-      </div>
-
-      <p className="text-xs text-muted-foreground italic">{post.aiInsight}</p>
-
-      <div className="flex gap-2 pt-1 border-t border-border">
+      {/* Right: score + action */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          justifyContent: "center",
+          padding: "14px 16px",
+          gap: "6px",
+          flexShrink: 0,
+        }}
+      >
+        <span style={{ fontSize: "20px", fontWeight: 500, color, lineHeight: 1 }}>
+          {post.riskScore}
+        </span>
         <button
-          onClick={(e) => handleAction(e, "delete")}
-          data-testid={`btn-delete-${post.id}`}
-          className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded border border-destructive/40 text-destructive hover:bg-destructive/10 transition-colors"
+          onClick={(e) => { e.stopPropagation(); }}
+          data-testid={`btn-action-${post.id}`}
+          style={{
+            fontSize: "11px",
+            color,
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            padding: 0,
+            fontWeight: 500,
+          }}
         >
-          <Trash2 size={12} />
-          Delete
-        </button>
-        <button
-          onClick={(e) => handleAction(e, "rewrite")}
-          data-testid={`btn-rewrite-${post.id}`}
-          className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded border border-yellow-500/40 text-yellow-500 hover:bg-yellow-500/10 transition-colors"
-        >
-          <Edit3 size={12} />
-          Rewrite
-        </button>
-        <button
-          onClick={(e) => handleAction(e, "keep")}
-          data-testid={`btn-keep-${post.id}`}
-          className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded border border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10 transition-colors"
-        >
-          <Check size={12} />
-          Keep
+          {actionLabel}
         </button>
       </div>
     </motion.div>

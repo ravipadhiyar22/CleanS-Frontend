@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Check } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "wouter";
 
 const professions = [
@@ -19,18 +18,24 @@ const professions = [
 ];
 
 const scanGoals = [
-  "Job application background check",
-  "Promotion or leadership opportunity",
-  "Public profile cleanup",
-  "Client-facing professional image",
-  "General personal cleanup",
+  { label: "Job application background check", desc: "Preparing for a hiring process" },
+  { label: "Promotion or leadership opportunity", desc: "Moving into a higher-visibility role" },
+  { label: "Public profile cleanup", desc: "General digital hygiene" },
+  { label: "Client-facing professional image", desc: "Clients may research you" },
+  { label: "General personal cleanup", desc: "Peace of mind" },
 ];
 
 const strictnessOptions = [
   { label: "Conservative", desc: "Flag anything questionable" },
   { label: "Balanced", desc: "Flag clear risks only" },
-  { label: "Lenient", desc: "Flag only serious issues" },
+  { label: "Lenient", desc: "Serious issues only" },
 ];
+
+const pageVariants = {
+  enter: { opacity: 0, x: 20 },
+  center: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -20 },
+};
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
@@ -46,162 +51,284 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-xl">
+    <div
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#09090B",
+        display: "flex",
+        alignItems: "flex-start",
+        justifyContent: "center",
+        paddingTop: "80px",
+        paddingBottom: "80px",
+        paddingLeft: "24px",
+        paddingRight: "24px",
+      }}
+    >
+      <div style={{ width: "100%", maxWidth: "480px" }}>
         {/* Logo */}
-        <div className="flex items-center gap-2 justify-center mb-8">
-          <span className="text-xl font-bold text-foreground">CleanSlate</span>
-          <span className="w-2 h-2 rounded-full bg-primary inline-block" />
-          <span className="text-xl font-bold text-primary">AI</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "1px", marginBottom: "48px" }}>
+          <span style={{ fontSize: "14px", fontWeight: 500, color: "#FAFAFA" }}>CleanSlate</span>
+          <span style={{ fontSize: "14px", fontWeight: 500, color: "#6366F1" }}>AI</span>
         </div>
 
-        {/* Progress bar */}
-        <div className="mb-8">
-          <div className="flex justify-between text-xs text-muted-foreground mb-2">
-            <span>Step {step} of 2</span>
-            <span>{step === 1 ? "Profession" : "Preferences"}</span>
-          </div>
-          <div className="h-1 bg-border rounded-full overflow-hidden">
+        <AnimatePresence mode="wait">
+          {step === 1 ? (
             <motion.div
-              className="h-full bg-primary rounded-full"
-              animate={{ width: step === 1 ? "50%" : "100%" }}
-              transition={{ duration: 0.4 }}
-            />
-          </div>
-        </div>
+              key="step1"
+              variants={pageVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              {/* Step indicator */}
+              <p style={{ fontSize: "12px", color: "#3F3F46", marginBottom: "24px" }}>
+                Step 1 of 2
+              </p>
 
-        {/* Card */}
-        <div className="bg-card border border-border rounded-2xl p-8">
-          <AnimatePresence mode="wait">
-            {step === 1 ? (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.3 }}
+              <h1
+                style={{
+                  fontSize: "24px",
+                  fontWeight: 400,
+                  color: "#FAFAFA",
+                  marginBottom: "8px",
+                  letterSpacing: "-0.01em",
+                }}
               >
-                <h2 className="text-xl font-bold text-foreground mb-2">
-                  What is your profession?
-                </h2>
-                <p className="text-sm text-muted-foreground mb-6">
-                  We calibrate risk scores based on your field.
-                </p>
+                What's your profession?
+              </h1>
+              <p style={{ fontSize: "14px", color: "#71717A", marginBottom: "32px", lineHeight: 1.5 }}>
+                This lets us calibrate risk thresholds to your specific field.
+              </p>
 
-                <div className="grid grid-cols-3 gap-3 mb-8">
-                  {professions.map(({ label, icon }) => (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(3, 1fr)",
+                  gap: "8px",
+                  marginBottom: "32px",
+                }}
+              >
+                {professions.map(({ label, icon }) => {
+                  const isSelected = selectedProfession === label;
+                  return (
                     <button
                       key={label}
                       onClick={() => setSelectedProfession(label)}
                       data-testid={`profession-${label.toLowerCase().replace(/\s+/g, "-")}`}
-                      className={`relative flex flex-col items-center gap-2 p-3 rounded-xl border text-xs font-medium transition-all duration-200 ${
-                        selectedProfession === label
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                      }`}
+                      style={{
+                        position: "relative",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                        gap: "6px",
+                        padding: "12px 16px",
+                        backgroundColor: "#111113",
+                        border: isSelected ? "1px solid #6366F1" : "1px solid #27272A",
+                        borderRadius: "8px",
+                        cursor: "pointer",
+                        textAlign: "left",
+                        transition: "border-color 0.15s",
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isSelected) e.currentTarget.style.borderColor = "#3F3F46";
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isSelected) e.currentTarget.style.borderColor = "#27272A";
+                      }}
                     >
-                      {selectedProfession === label && (
-                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                          <Check size={10} className="text-primary-foreground" />
+                      {isSelected && (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "6px",
+                            right: "6px",
+                            width: "14px",
+                            height: "14px",
+                            backgroundColor: "#6366F1",
+                            borderRadius: "50%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
+                            <path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
                         </div>
                       )}
-                      <span className="text-xl">{icon}</span>
-                      <span className="text-center leading-tight">{label}</span>
+                      <span style={{ fontSize: "18px" }}>{icon}</span>
+                      <span style={{ fontSize: "13px", color: isSelected ? "#FAFAFA" : "#71717A" }}>
+                        {label}
+                      </span>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
+              </div>
 
-                <AnimatePresence>
-                  {selectedProfession && (
-                    <motion.button
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      onClick={() => setStep(2)}
-                      data-testid="btn-continue"
-                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-xl transition-colors"
-                    >
-                      Continue
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -30 }}
-                transition={{ duration: 0.3 }}
+              <AnimatePresence>
+                {selectedProfession && (
+                  <motion.button
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    onClick={() => setStep(2)}
+                    data-testid="btn-continue"
+                    style={{
+                      width: "100%",
+                      height: "40px",
+                      backgroundColor: "#6366F1",
+                      border: "none",
+                      borderRadius: "6px",
+                      color: "#FFFFFF",
+                      fontSize: "14px",
+                      fontWeight: 500,
+                      cursor: "pointer",
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#4F46E5")}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#6366F1")}
+                  >
+                    Continue →
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="step2"
+              variants={pageVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <p style={{ fontSize: "12px", color: "#3F3F46", marginBottom: "24px" }}>
+                Step 2 of 2
+              </p>
+
+              <h1
+                style={{
+                  fontSize: "24px",
+                  fontWeight: 400,
+                  color: "#FAFAFA",
+                  marginBottom: "8px",
+                  letterSpacing: "-0.01em",
+                }}
               >
-                <h2 className="text-xl font-bold text-foreground mb-2">
-                  What are you scanning for?
-                </h2>
-                <p className="text-sm text-muted-foreground mb-6">
-                  Select all that apply to customize your risk profile.
-                </p>
+                What are you scanning for?
+              </h1>
+              <p style={{ fontSize: "14px", color: "#71717A", marginBottom: "32px", lineHeight: 1.5 }}>
+                Select all that apply. This shapes how we interpret risk.
+              </p>
 
-                <div className="space-y-2 mb-6">
-                  {scanGoals.map((goal) => (
+              {/* Goals list */}
+              <div style={{ marginBottom: "32px" }}>
+                {scanGoals.map(({ label, desc }) => {
+                  const isSelected = selectedGoals.includes(label);
+                  return (
                     <button
-                      key={goal}
-                      onClick={() => toggleGoal(goal)}
-                      data-testid={`goal-${goal.toLowerCase().replace(/\s+/g, "-").substring(0, 20)}`}
-                      className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left text-sm transition-all duration-200 ${
-                        selectedGoals.includes(goal)
-                          ? "border-primary bg-primary/10 text-foreground"
-                          : "border-border text-muted-foreground hover:border-primary/30"
-                      }`}
+                      key={label}
+                      onClick={() => toggleGoal(label)}
+                      data-testid={`goal-${label.toLowerCase().replace(/\s+/g, "-").substring(0, 20)}`}
+                      style={{
+                        width: "100%",
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: "12px",
+                        padding: "12px 0",
+                        backgroundColor: "transparent",
+                        border: "none",
+                        borderBottom: "1px solid #1C1C1F",
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
                     >
                       <div
-                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                          selectedGoals.includes(goal)
-                            ? "border-primary bg-primary"
-                            : "border-border"
-                        }`}
+                        style={{
+                          width: "16px",
+                          height: "16px",
+                          border: isSelected ? "none" : "1px solid #27272A",
+                          borderRadius: "4px",
+                          backgroundColor: isSelected ? "#6366F1" : "transparent",
+                          flexShrink: 0,
+                          marginTop: "1px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          transition: "background-color 0.15s",
+                        }}
                       >
-                        {selectedGoals.includes(goal) && (
-                          <Check size={10} className="text-primary-foreground" />
+                        {isSelected && (
+                          <svg width="9" height="9" viewBox="0 0 10 10" fill="none">
+                            <path d="M2 5l2.5 2.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
                         )}
                       </div>
-                      {goal}
+                      <div>
+                        <div style={{ fontSize: "14px", color: "#FAFAFA", lineHeight: 1.4 }}>{label}</div>
+                        <div style={{ fontSize: "12px", color: "#71717A", marginTop: "2px" }}>{desc}</div>
+                      </div>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
+              </div>
 
-                <div className="mb-8">
-                  <p className="text-sm font-medium text-foreground mb-3">Scan strictness</p>
-                  <div className="grid grid-cols-3 gap-2">
-                    {strictnessOptions.map(({ label, desc }) => (
+              {/* Strictness */}
+              <div style={{ marginBottom: "32px" }}>
+                <p style={{ fontSize: "13px", color: "#71717A", marginBottom: "12px", fontWeight: 500 }}>
+                  Scan strictness
+                </p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+                  {strictnessOptions.map(({ label, desc }) => {
+                    const isSelected = strictness === label;
+                    return (
                       <button
                         key={label}
                         onClick={() => setStrictness(label)}
                         data-testid={`strictness-${label.toLowerCase()}`}
-                        className={`p-3 rounded-xl border text-xs transition-all duration-200 ${
-                          strictness === label
-                            ? "border-primary bg-primary/10 text-foreground"
-                            : "border-border text-muted-foreground hover:border-primary/30"
-                        }`}
+                        style={{
+                          padding: "10px 12px",
+                          backgroundColor: "#111113",
+                          border: isSelected ? "1px solid #6366F1" : "1px solid #27272A",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          textAlign: "left",
+                          transition: "border-color 0.15s",
+                        }}
                       >
-                        <div className="font-semibold mb-0.5">{label}</div>
-                        <div className="text-muted-foreground leading-tight">{desc}</div>
+                        <div style={{ fontSize: "13px", fontWeight: 500, color: "#FAFAFA", marginBottom: "3px" }}>
+                          {label}
+                        </div>
+                        <div style={{ fontSize: "11px", color: "#71717A" }}>{desc}</div>
                       </button>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <button
-                  onClick={() => setLocation("/scanning")}
-                  data-testid="btn-start-scan"
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
-                >
-                  Start My Scan
-                  <span>→</span>
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+              <button
+                onClick={() => setLocation("/scanning")}
+                data-testid="btn-start-scan"
+                style={{
+                  width: "100%",
+                  height: "40px",
+                  backgroundColor: "#6366F1",
+                  border: "none",
+                  borderRadius: "6px",
+                  color: "#FFFFFF",
+                  fontSize: "14px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#4F46E5")}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#6366F1")}
+              >
+                Start my scan →
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
