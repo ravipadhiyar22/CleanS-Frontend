@@ -1,19 +1,15 @@
 import { useParams, useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Eye, Trash2, CheckCircle, Copy } from "lucide-react";
+import { Eye, EyeOff, Trash2, CheckCircle, Copy } from "lucide-react";
+import { formatDistanceToNow, parseISO } from "date-fns";
+import { RiskBadge } from "@/components/RiskBadge";
 import { dummyPosts } from "@/data/dummyPosts";
 
 function riskColor(level: string) {
   if (level === "red") return "#EF4444";
   if (level === "yellow") return "#F59E0B";
   return "#22C55E";
-}
-
-function riskLabel(level: string) {
-  if (level === "red") return "HIGH RISK";
-  if (level === "yellow") return "REVIEW";
-  return "SAFE";
 }
 
 export default function PostDetailPage() {
@@ -40,7 +36,7 @@ export default function PostDetailPage() {
             onClick={() => setLocation("/dashboard")}
             style={{ color: "#6366F1", background: "none", border: "none", cursor: "pointer", fontSize: "13px" }}
           >
-            Back to Overview
+            ← Dashboard
           </button>
         </div>
       </div>
@@ -49,13 +45,24 @@ export default function PostDetailPage() {
 
   const color = riskColor(post.riskLevel);
 
+  const timeAgo = (() => {
+    try {
+      return formatDistanceToNow(parseISO(post.postedAt), { addSuffix: true });
+    } catch {
+      return post.date;
+    }
+  })();
+
   const copyRewrite = async () => {
-    if (post.suggestedRewrite) {
-      await navigator.clipboard.writeText(post.suggestedRewrite);
+    const text = post.rewriteSuggestion ?? post.suggestedRewrite ?? "";
+    if (text) {
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
   };
+
+  const rewrite = post.rewriteSuggestion ?? post.suggestedRewrite;
 
   return (
     <div style={{ minHeight: "100vh", backgroundColor: "#09090B", color: "#FAFAFA" }}>
@@ -83,7 +90,7 @@ export default function PostDetailPage() {
           onMouseEnter={(e) => (e.currentTarget.style.color = "#FAFAFA")}
           onMouseLeave={(e) => (e.currentTarget.style.color = "#71717A")}
         >
-          ← Overview
+          ← Dashboard
         </button>
       </div>
 
@@ -91,11 +98,17 @@ export default function PostDetailPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
-        style={{ maxWidth: "960px", margin: "0 auto", padding: "32px 32px" }}
+        style={{ maxWidth: "960px", margin: "0 auto", padding: "32px" }}
       >
-        <div style={{ display: "grid", gridTemplateColumns: "55fr 45fr", gap: "24px", alignItems: "start" }}>
-
-          {/* LEFT: Post content */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "55fr 45fr",
+            gap: "24px",
+            alignItems: "start",
+          }}
+        >
+          {/* LEFT: Post content + AI explanation */}
           <div>
             <p
               style={{
@@ -104,7 +117,7 @@ export default function PostDetailPage() {
                 fontWeight: 500,
                 marginBottom: "12px",
                 textTransform: "uppercase",
-                letterSpacing: "0.05em",
+                letterSpacing: "0.08em",
               }}
             >
               Original post
@@ -117,37 +130,93 @@ export default function PostDetailPage() {
                 borderLeft: `3px solid ${color}`,
                 borderRadius: "0 8px 8px 0",
                 padding: "20px",
+                marginBottom: "20px",
               }}
               data-testid="post-content-card"
             >
               <p style={{ fontSize: "15px", color: "#FAFAFA", lineHeight: 1.7, marginBottom: "20px" }}>
                 {post.content}
               </p>
-
               <div
                 style={{
                   borderTop: "1px solid #1C1C1F",
                   paddingTop: "12px",
                   display: "flex",
-                  gap: "16px",
                   flexWrap: "wrap",
+                  gap: "8px",
                 }}
               >
-                <span style={{ fontSize: "12px", color: "#71717A" }}>Reddit</span>
-                <span style={{ fontSize: "12px", color: "#71717A" }}>·</span>
                 <span style={{ fontSize: "12px", color: "#71717A" }}>{post.subreddit}</span>
-                <span style={{ fontSize: "12px", color: "#71717A" }}>·</span>
-                <span style={{ fontSize: "12px", color: "#71717A" }}>{post.date}</span>
-                <span style={{ fontSize: "12px", color: "#71717A" }}>·</span>
+                <span style={{ fontSize: "12px", color: "#3F3F46" }}>·</span>
                 <span style={{ fontSize: "12px", color: "#71717A", textTransform: "capitalize" }}>{post.type}</span>
+                <span style={{ fontSize: "12px", color: "#3F3F46" }}>·</span>
+                <span style={{ fontSize: "12px", color: "#71717A" }}>{timeAgo}</span>
               </div>
             </div>
+
+            {/* AI Explanation */}
+            <p
+              style={{
+                fontSize: "11px",
+                color: "#71717A",
+                textTransform: "uppercase",
+                letterSpacing: "0.08em",
+                marginBottom: "8px",
+                fontWeight: 500,
+              }}
+            >
+              AI Explanation
+            </p>
+            <div
+              style={{
+                backgroundColor: "#111113",
+                border: "1px solid #27272A",
+                borderRadius: "8px",
+                padding: "16px 20px",
+                marginBottom: post.contextualNote ? "20px" : "0",
+              }}
+              data-testid="ai-explanation-card"
+            >
+              <p style={{ fontSize: "14px", color: "#A1A1AA", lineHeight: 1.7 }}>
+                {post.whyRiskyForThisRole}
+              </p>
+            </div>
+
+            {/* Contextual note */}
+            {post.contextualNote && (
+              <>
+                <p
+                  style={{
+                    fontSize: "11px",
+                    color: "#3F3F46",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                    marginTop: "20px",
+                    marginBottom: "8px",
+                  }}
+                >
+                  Contextual note
+                </p>
+                <div
+                  style={{
+                    backgroundColor: "#111113",
+                    borderLeft: "3px solid #27272A",
+                    padding: "10px 14px",
+                  }}
+                  data-testid="contextual-note"
+                >
+                  <p style={{ fontSize: "13px", color: "#71717A", fontStyle: "italic", lineHeight: 1.6 }}>
+                    {post.contextualNote}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* RIGHT: Analysis */}
+          {/* RIGHT: Risk score + actions */}
           <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
 
-            {/* Risk score */}
+            {/* Score block */}
             <div
               style={{
                 backgroundColor: "#111113",
@@ -157,75 +226,67 @@ export default function PostDetailPage() {
               }}
               data-testid="ai-analysis-card"
             >
-              <div style={{ marginBottom: "16px" }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: "4px", marginBottom: "8px" }}>
-                  <span
-                    style={{
-                      fontSize: "56px",
-                      fontWeight: 400,
-                      color,
-                      lineHeight: 1,
-                      letterSpacing: "-0.03em",
-                    }}
-                  >
-                    {post.riskScore}
-                  </span>
-                  <span style={{ fontSize: "24px", color: "#3F3F46" }}>/100</span>
-                </div>
+              {/* Big score */}
+              <div style={{ display: "flex", alignItems: "baseline", gap: "4px", marginBottom: "10px" }}>
                 <span
                   style={{
-                    display: "inline-block",
-                    fontSize: "11px",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
+                    fontSize: "64px",
+                    fontWeight: 400,
                     color,
-                    backgroundColor: color + "26",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
+                    lineHeight: 1,
+                    letterSpacing: "-0.03em",
                   }}
-                  data-testid="risk-level-badge"
                 >
-                  {riskLabel(post.riskLevel)}
+                  {post.riskScore}
+                </span>
+                <span style={{ fontSize: "28px", color: "#3F3F46" }}>/100</span>
+              </div>
+
+              <div style={{ marginBottom: "20px" }}>
+                <RiskBadge level={post.riskLevel} size="md" />
+              </div>
+
+              {/* Would recruiter find it */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginBottom: "20px",
+                  borderTop: "1px solid #1C1C1F",
+                  paddingTop: "16px",
+                }}
+                data-testid="recruiter-flag"
+              >
+                <Eye size={14} color={post.wouldRecruiterFind ? "#EF4444" : "#22C55E"} strokeWidth={1.5} />
+                <span style={{ fontSize: "13px", color: "#71717A" }}>Would recruiter flag this?</span>
+                <span
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 500,
+                    color: post.wouldRecruiterFind ? "#EF4444" : "#22C55E",
+                    marginLeft: "auto",
+                  }}
+                >
+                  {post.wouldRecruiterFind ? "YES" : "NO"}
                 </span>
               </div>
 
-              <p
-                style={{
-                  fontSize: "11px",
-                  color: "#71717A",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                  marginBottom: "8px",
-                  fontWeight: 500,
-                }}
-              >
-                Why this matters for a Lawyer
-              </p>
-              <p style={{ fontSize: "14px", color: "#FAFAFA", lineHeight: 1.7, marginBottom: "16px" }}>
-                {post.aiExplanation}
-              </p>
-
-              {post.recruiterFlag && (
-                <div
+              {/* Risk categories */}
+              <div style={{ marginBottom: "20px" }}>
+                <p
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    marginBottom: "16px",
+                    fontSize: "11px",
+                    color: "#3F3F46",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                    marginBottom: "8px",
                   }}
-                  data-testid="recruiter-flag"
                 >
-                  <Eye size={14} color="#EF4444" strokeWidth={1.5} />
-                  <span style={{ fontSize: "13px", color: "#EF4444" }}>Recruiter would flag this</span>
-                </div>
-              )}
-
-              <div style={{ marginBottom: "16px" }}>
-                <p style={{ fontSize: "11px", color: "#71717A", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "8px", fontWeight: 500 }}>
                   Categories
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  {post.categories.map((cat) => (
+                  {post.riskCategories.map((cat) => (
                     <span
                       key={cat}
                       style={{
@@ -242,16 +303,23 @@ export default function PostDetailPage() {
                 </div>
               </div>
 
-              {/* Contextual note */}
-              <div
-                style={{
-                  backgroundColor: "#111113",
-                  borderLeft: "3px solid #27272A",
-                  padding: "10px 12px",
-                }}
-              >
-                <span style={{ fontSize: "11px", color: "#71717A" }}>Contextual note: </span>
-                <span style={{ fontSize: "13px", color: "#71717A" }}>{post.contextualNote}</span>
+              {/* Role-specific explanation */}
+              <div>
+                <p
+                  style={{
+                    fontSize: "11px",
+                    color: "#71717A",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                    marginBottom: "8px",
+                    fontWeight: 500,
+                  }}
+                >
+                  Why this is risky for a Software Engineer
+                </p>
+                <p style={{ fontSize: "14px", color: "#A1A1AA", lineHeight: 1.7 }}>
+                  {post.whyRiskyForThisRole}
+                </p>
               </div>
             </div>
 
@@ -270,7 +338,8 @@ export default function PostDetailPage() {
               </p>
 
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.01 }}
                   data-testid="btn-delete-post"
                   style={{
                     height: "40px",
@@ -286,14 +355,15 @@ export default function PostDetailPage() {
                     fontSize: "14px",
                     cursor: "pointer",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.15)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.18)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(239,68,68,0.1)")}
                 >
                   <Trash2 size={15} strokeWidth={1.5} />
                   Delete this post
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.01 }}
                   data-testid="btn-hide-post"
                   style={{
                     height: "40px",
@@ -309,14 +379,15 @@ export default function PostDetailPage() {
                     fontSize: "14px",
                     cursor: "pointer",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(245,158,11,0.15)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(245,158,11,0.18)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(245,158,11,0.1)")}
                 >
-                  <Eye size={15} strokeWidth={1.5} />
+                  <EyeOff size={15} strokeWidth={1.5} />
                   Hide from profile
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.01 }}
                   data-testid="btn-mark-safe"
                   style={{
                     height: "40px",
@@ -332,17 +403,17 @@ export default function PostDetailPage() {
                     fontSize: "14px",
                     cursor: "pointer",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(34,197,94,0.15)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(34,197,94,0.18)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "rgba(34,197,94,0.1)")}
                 >
                   <CheckCircle size={15} strokeWidth={1.5} />
-                  Keep as is
-                </button>
+                  Mark as safe
+                </motion.button>
               </div>
             </div>
 
             {/* AI Rewrite */}
-            {post.suggestedAction === "rewrite" && post.suggestedRewrite && (
+            {rewrite && (
               <div
                 style={{
                   backgroundColor: "#111113",
@@ -352,9 +423,16 @@ export default function PostDetailPage() {
                 }}
                 data-testid="ai-rewrite-card"
               >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginBottom: "12px",
+                  }}
+                >
                   <span style={{ fontSize: "12px", color: "#22C55E", fontWeight: 500 }}>
-                    AI suggested rewrite
+                    AI Suggested Rewrite
                   </span>
                   <button
                     onClick={copyRewrite}
@@ -364,21 +442,20 @@ export default function PostDetailPage() {
                       alignItems: "center",
                       gap: "4px",
                       fontSize: "12px",
-                      color: "#71717A",
+                      color: copied ? "#22C55E" : "#71717A",
                       background: "none",
                       border: "none",
                       cursor: "pointer",
                       padding: 0,
+                      transition: "color 0.2s",
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.color = "#FAFAFA")}
-                    onMouseLeave={(e) => (e.currentTarget.style.color = "#71717A")}
                   >
                     <Copy size={12} strokeWidth={1.5} />
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? "Copied!" : "Copy"}
                   </button>
                 </div>
-                <p style={{ fontSize: "14px", color: "#FAFAFA", fontStyle: "italic", lineHeight: 1.7 }}>
-                  {post.suggestedRewrite}
+                <p style={{ fontSize: "14px", color: "#A1A1AA", fontStyle: "italic", lineHeight: 1.7 }}>
+                  {rewrite}
                 </p>
               </div>
             )}

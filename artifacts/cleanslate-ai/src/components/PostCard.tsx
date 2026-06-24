@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
+import { formatDistanceToNow, parseISO } from "date-fns";
+import { RiskBadge } from "@/components/RiskBadge";
 import type { Post } from "@/data/dummyPosts";
 
 interface PostCardProps {
@@ -13,25 +15,30 @@ function riskColor(level: Post["riskLevel"]) {
   return "#22C55E";
 }
 
-function categoryLabel(cat: string) {
-  return cat.replace(/_/g, " ");
-}
-
 export function PostCard({ post, index }: PostCardProps) {
   const [, setLocation] = useLocation();
   const color = riskColor(post.riskLevel);
 
-  const actionLabel = post.suggestedAction === "delete"
-    ? "Delete"
-    : post.suggestedAction === "rewrite"
-    ? "Review"
-    : "Keep";
+  const timeAgo = (() => {
+    try {
+      return formatDistanceToNow(parseISO(post.postedAt), { addSuffix: true });
+    } catch {
+      return post.date;
+    }
+  })();
+
+  const actionLabel =
+    post.suggestedAction === "delete"
+      ? "Delete"
+      : post.suggestedAction === "rewrite"
+      ? "Review"
+      : "Keep";
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04, duration: 0.2, ease: "easeOut" }}
+      transition={{ delay: index * 0.06, duration: 0.2, ease: "easeOut" }}
       onClick={() => setLocation(`/post/${post.id}`)}
       data-testid={`post-card-${post.id}`}
       style={{
@@ -45,15 +52,9 @@ export function PostCard({ post, index }: PostCardProps) {
       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
     >
       {/* Left risk accent */}
-      <div
-        style={{
-          width: "3px",
-          flexShrink: 0,
-          backgroundColor: color,
-        }}
-      />
+      <div style={{ width: "3px", flexShrink: 0, backgroundColor: color }} />
 
-      {/* Center dot + content */}
+      {/* Center: dot + content */}
       <div
         style={{
           flex: 1,
@@ -77,15 +78,11 @@ export function PostCard({ post, index }: PostCardProps) {
 
         <div style={{ flex: 1, minWidth: 0 }}>
           {/* Top meta */}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: "4px",
-            }}
-          >
-            <span style={{ fontSize: "12px", color: "#71717A" }}>{post.subreddit}</span>
-            <span style={{ fontSize: "12px", color: "#3F3F46" }}>{post.date}</span>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
+            <span style={{ fontSize: "12px", color: "#71717A" }}>
+              {post.subreddit} · {post.type}
+            </span>
+            <span style={{ fontSize: "12px", color: "#3F3F46" }}>{timeAgo}</span>
           </div>
 
           {/* Main content */}
@@ -96,16 +93,17 @@ export function PostCard({ post, index }: PostCardProps) {
               lineHeight: 1.5,
               marginBottom: "8px",
               overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              display: "-webkit-box",
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: "vertical",
             }}
           >
             {post.content}
           </p>
 
           {/* Category tags */}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-            {post.categories.map((cat) => (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
+            {post.riskCategories.map((cat) => (
               <span
                 key={cat}
                 style={{
@@ -116,14 +114,14 @@ export function PostCard({ post, index }: PostCardProps) {
                   borderRadius: "4px",
                 }}
               >
-                {categoryLabel(cat)}
+                {cat.replace(/_/g, " ")}
               </span>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Right: score + action */}
+      {/* Right: badge + action */}
       <div
         style={{
           display: "flex",
@@ -131,15 +129,13 @@ export function PostCard({ post, index }: PostCardProps) {
           alignItems: "flex-end",
           justifyContent: "center",
           padding: "14px 16px",
-          gap: "6px",
+          gap: "8px",
           flexShrink: 0,
         }}
       >
-        <span style={{ fontSize: "20px", fontWeight: 500, color, lineHeight: 1 }}>
-          {post.riskScore}
-        </span>
+        <RiskBadge level={post.riskLevel} score={post.riskScore} />
         <button
-          onClick={(e) => { e.stopPropagation(); }}
+          onClick={(e) => e.stopPropagation()}
           data-testid={`btn-action-${post.id}`}
           style={{
             fontSize: "11px",

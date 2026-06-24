@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { StatsCard } from "@/components/StatsCard";
+import { ScoreBar } from "@/components/ScoreBar";
 import { RiskDistribution } from "@/components/RiskDistribution";
 import { ActivityChart } from "@/components/ActivityChart";
 import { PostCard } from "@/components/PostCard";
@@ -116,41 +117,9 @@ export default function DashboardPage() {
                 Score breakdown
               </p>
 
-              {[
-                { label: "Overall", score: dummyStats.reputationScore },
-                { label: "Professional risk", score: dummyStats.professionalRisk },
-                { label: "Recruiter view", score: dummyStats.recruiterView },
-              ].map(({ label, score }) => {
-                const color = score >= 70 ? "#22C55E" : score >= 40 ? "#F59E0B" : "#EF4444";
-                return (
-                  <div key={label} style={{ marginBottom: "16px" }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        marginBottom: "6px",
-                      }}
-                    >
-                      <span style={{ fontSize: "13px", color: "#71717A" }}>{label}</span>
-                      <span style={{ fontSize: "13px", color: "#FAFAFA" }}>{score}</span>
-                    </div>
-                    <div
-                      style={{
-                        width: "100%",
-                        height: "2px",
-                        backgroundColor: "#1C1C1F",
-                      }}
-                    >
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${score}%` }}
-                        transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
-                        style={{ height: "100%", backgroundColor: color }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+              <ScoreBar label="Overall" value={dummyStats.reputationScore} color="#22C55E" />
+              <ScoreBar label="Professional risk" value={dummyStats.professionalRisk} color="#F59E0B" />
+              <ScoreBar label="Recruiter view" value={dummyStats.recruiterView} color="#22C55E" />
 
               {/* Note box */}
               <div
